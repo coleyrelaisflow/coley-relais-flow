@@ -1,0 +1,224 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useRouter } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  Boxes,
+  ClipboardList,
+  Home,
+  MessageCircle,
+  Plus,
+  Settings,
+  Wallet,
+} from "lucide-react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+
+import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import { lovable } from "@/integrations/lovable-client";
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+}
+
+const UserContext = createContext<CurrentUser | null>(null);
+
+export function useCurrentUser(): CurrentUser {
+  const user = useContext(UserContext);
+  if (!user) throw new Error("useCurrentUser doit être utilisé dans un écran connecté");
+  return user;
+}
+
+export interface AuthError {
+  code: string;
+  description: string | null;
+}
+
+function SignInScreen({ authError }: { authError: AuthError | null }) {
+  const router = useRouter();
+  const options = { callbackURL: "/", errorCallbackURL: "/", locale: "fr" };
+  const done = (result: { error?: unknown } | null | undefined) => {
+    if (result?.error) {
+      toast.error("La connexion n'a pas abouti. Réessayez.");
+      return;
+    }
+    void router.invalidate();
+  };
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-between px-5 pb-8 pt-12">
+      <div>
+        <Logo className="size-16" />
+        <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight">
+          COLEY RELAIS FLOW
+        </h1>
+        <p className="mt-3 text-lg text-muted-foreground">
+          Vos commandes, vos livraisons et votre argent, suivis depuis votre téléphone.
+        </p>
+        <ul className="mt-8 space-y-4">
+          {[
+            { icon: ClipboardList, text: "Une commande enregistrée en moins de 30 secondes" },
+            { icon: MessageCircle, text: "Un message WhatsApp prêt à envoyer en 1 clic" },
+            { icon: Wallet, text: "Les comptes du jour par livreur et point relais, en FCFA" },
+          ].map(({ icon: Icon, text }) => (
+            <li key={text} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                <Icon className="size-5" />
+              </span>
+              <span className="font-medium">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="mt-10 space-y-3">
+        {authError ? (
+          <div
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+          >
+            {authError.code === "access_denied"
+              ? "Ce compte n'a pas accès à l'application."
+              : "La connexion n'a pas abouti."}
+            {authError.description ? ` ${authError.description}` : ""} Réessayez ci-dessous.
+          </div>
+        ) : null}
+        <Button
+          size="touch"
+          className="w-full"
+          onClick={() => {
+            void lovable.auth.signIn(options).then(done);
+          }}
+        >
+          Se connecter
+        </Button>
+        <Button
+          size="touch"
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            void lovable.auth.signUp(options).then(done);
+          }}
+        >
+          Créer un compte
+        </Button>
+      </div>
+    </main>
+  );
+}
+
+const TABS = [
+  { to: "/", label: "Accueil", icon: Home },
+  { to: "/commandes", label: "Commandes", icon: ClipboardList },
+  { to: "/comptes", label: "Comptes", icon: Wallet },
+  { to: "/stock", label: "Stock", icon: Boxes },
+] as const;
+
+function TabLink({ tab }: { tab: (typeof TABS)[number] }) {
+  const Icon = tab.icon;
+  return (
+    <Link
+      to={tab.to}
+      activeOptions={{ exact: tab.to === "/", includeSearch: false }}
+      className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground data-[status=active]:font-bold data-[status=active]:text-primary"
+    >
+      <Icon className="size-6" />
+      {tab.label}
+    </Link>
+  );
+}
+
+export function AppShell({
+  title,
+  back = false,
+  authError = null,
+  children,
+}: {
+  title: string;
+  back?: boolean;
+  authError?: AuthError | null;
+  children: ReactNode;
+}) {
+  const { data: session, isPending } = lovable.auth.useSession();
+  const queryClient = useQueryClient();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    if (!isPending && userId === null) queryClient.clear();
+  }, [isPending, userId, queryClient]);
+
+  if (!session) {
+    if (isPending) {
+      return (
+        <div className="flex min-h-dvh items-center justify-center">
+          <Logo className="size-14 animate-pulse" />
+        </div>
+      );
+    }
+    return <SignInScreen authError={authError} />;
+  }
+
+  const user: CurrentUser = {
+    id: session.user.id,
+    name: session.user.name ?? session.user.email ?? "Mon compte",
+  };
+  const [first, second, third, fourth] = TABS;
+
+  return (
+    <UserContext.Provider value={user}>
+      <div className="mx-auto min-h-dvh max-w-md pb-28">
+        <header className="sticky top-0 z-20 grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-background/95 px-3">
+          {back ? (
+            <Link
+              to="/commandes"
+              aria-label="Retour aux commandes"
+              className="flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent"
+            >
+              <ArrowLeft className="size-6" />
+            </Link>
+          ) : (
+            <Logo className="ml-1 size-9" />
+          )}
+          <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
+          <Link
+            to="/reglages"
+            aria-label="Réglages"
+            className="flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent"
+          >
+            <Settings className="size-6" />
+          </Link>
+        </header>
+        <main className="space-y-4 px-4 pt-4">
+          {mounted ? (
+            children
+          ) : (
+            <div className="space-y-3">
+              <div className="h-24 animate-pulse rounded-2xl bg-muted" />
+              <div className="h-24 animate-pulse rounded-2xl bg-muted" />
+            </div>
+          )}
+        </main>
+        <nav
+          aria-label="Menu principal"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="mx-auto grid max-w-md grid-cols-5 items-center">
+            <TabLink tab={first} />
+            <TabLink tab={second} />
+            <div className="flex justify-center">
+              <Link
+                to="/commandes/nouvelle"
+                aria-label="Nouvelle commande"
+                className="-mt-7 flex size-16 items-center justify-center rounded-full bg-highlight text-highlight-foreground shadow-lg ring-4 ring-background"
+              >
+                <Plus className="size-8" strokeWidth={2.5} />
+              </Link>
+            </div>
+            <TabLink tab={third} />
+            <TabLink tab={fourth} />
+          </div>
+        </nav>
+      </div>
+    </UserContext.Provider>
+  );
+}
