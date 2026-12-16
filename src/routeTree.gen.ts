@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ComptesRouteImport } from './routes/comptes'
+import { Route as ReglagesRouteImport } from './routes/reglages'
+import { Route as StockRouteImport } from './routes/stock'
 import { Route as CommandesIndexRouteImport } from './routes/commandes.index'
 import { Route as CommandesIdRouteImport } from './routes/commandes.$id'
 import { Route as CommandesNouvelleRouteImport } from './routes/commandes.nouvelle'
@@ -18,6 +21,21 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComptesRoute = ComptesRouteImport.update({
+  id: '/comptes',
+  path: '/comptes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReglagesRoute = ReglagesRouteImport.update({
+  id: '/reglages',
+  path: '/reglages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockRoute = StockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommandesIndexRoute = CommandesIndexRouteImport.update({
@@ -43,6 +61,9 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/comptes': typeof ComptesRoute
+  '/reglages': typeof ReglagesRoute
+  '/stock': typeof StockRoute
   '/commandes/$id': typeof CommandesIdRoute
   '/commandes/nouvelle': typeof CommandesNouvelleRoute
   '/commandes/': typeof CommandesIndexRoute
@@ -50,6 +71,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/comptes': typeof ComptesRoute
+  '/reglages': typeof ReglagesRoute
+  '/stock': typeof StockRoute
   '/commandes/$id': typeof CommandesIdRoute
   '/commandes/nouvelle': typeof CommandesNouvelleRoute
   '/commandes': typeof CommandesIndexRoute
@@ -58,6 +82,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/comptes': typeof ComptesRoute
+  '/reglages': typeof ReglagesRoute
+  '/stock': typeof StockRoute
   '/commandes/$id': typeof CommandesIdRoute
   '/commandes/nouvelle': typeof CommandesNouvelleRoute
   '/commandes/': typeof CommandesIndexRoute
@@ -67,6 +94,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/comptes'
+    | '/reglages'
+    | '/stock'
     | '/commandes/$id'
     | '/commandes/nouvelle'
     | '/commandes/'
@@ -74,6 +104,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/comptes'
+    | '/reglages'
+    | '/stock'
     | '/commandes/$id'
     | '/commandes/nouvelle'
     | '/commandes'
@@ -81,6 +114,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/comptes'
+    | '/reglages'
+    | '/stock'
     | '/commandes/$id'
     | '/commandes/nouvelle'
     | '/commandes/'
@@ -89,6 +125,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ComptesRoute: typeof ComptesRoute
+  ReglagesRoute: typeof ReglagesRoute
+  StockRoute: typeof StockRoute
   CommandesIdRoute: typeof CommandesIdRoute
   CommandesNouvelleRoute: typeof CommandesNouvelleRoute
   CommandesIndexRoute: typeof CommandesIndexRoute
@@ -102,6 +141,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comptes': {
+      id: '/comptes'
+      path: '/comptes'
+      fullPath: '/comptes'
+      preLoaderRoute: typeof ComptesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reglages': {
+      id: '/reglages'
+      path: '/reglages'
+      fullPath: '/reglages'
+      preLoaderRoute: typeof ReglagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock': {
+      id: '/stock'
+      path: '/stock'
+      fullPath: '/stock'
+      preLoaderRoute: typeof StockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commandes/': {
@@ -137,6 +197,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ComptesRoute: ComptesRoute,
+  ReglagesRoute: ReglagesRoute,
+  StockRoute: StockRoute,
   CommandesIdRoute: CommandesIdRoute,
   CommandesNouvelleRoute: CommandesNouvelleRoute,
   CommandesIndexRoute: CommandesIndexRoute,
