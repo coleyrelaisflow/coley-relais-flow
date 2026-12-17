@@ -1,0 +1,83 @@
+// Règles de l'abonnement (sans accès réseau) : essai gratuit, tarif, dépôt direct, preuve WhatsApp.
+import { formatFcfa, normalizeWhatsapp } from "@/lib/domain";
+
+export const TRIAL_DAYS = 7;
+export const SUBSCRIPTION_DAYS = 30;
+export const MONTHLY_PRICE = 5000;
+
+/** Numéros du propriétaire pour le dépôt direct. */
+export const DEPOSIT_NUMBERS = [
+  { label: "MTN MoMo", number: "679 650 671" },
+  { label: "Orange Money", number: "697 977 182" },
+] as const;
+
+/** WhatsApp du propriétaire pour les preuves de paiement. Vide : WhatsApp laisse choisir le contact. */
+export const OWNER_WHATSAPP = "";
+const OWNER_DIAL_CODE = "237";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type SubscriptionState = "essai" | "abonne" | "expire";
+
+export interface SubscriptionStatus {
+  state: SubscriptionState;
+  active: boolean;
+  /** Fin de l'essai ou de l'abonnement, en ISO. */
+  until: string;
+  daysLeft: number;
+}
+
+export function subscriptionStatus(
+  merchant: { trial_ends_at: string; paid_until: string | null },
+  now: Date,
+): SubscriptionStatus {
+  const trialEnd = new Date(merchant.trial_ends_at).getTime();
+  const paidEnd = merchant.paid_until === null ? null : new Date(merchant.paid_until).getTime();
+  const time = now.getTime();
+  const result = (state: SubscriptionState, end: number): SubscriptionStatus => ({
+    state,
+    active: state !== "expire",
+    until: new Date(end).toISOString(),
+    daysLeft: Math.max(0, Math.ceil((end - time) / DAY_MS)),
+  });
+  if (paidEnd !== null && paidEnd > time) return result("abonne", paidEnd);
+  if (trialEnd > time) return result("essai", trialEnd);
+  return result("expire", Math.max(trialEnd, paidEnd ?? trialEnd));
+}
+
+/** Nouvelle fin d'abonnement : 30 jours après aujourd'hui, ou après la fin en cours si elle n'est pas passée. */
+export function extendPaidUntil(paidUntil: string | null, now: Date): string {
+  const current = paidUntil === null ? 0 : new Date(paidUntil).getTime();
+  return new Date(Math.max(current, now.getTime()) + SUBSCRIPTION_DAYS * DAY_MS).toISOString();
+}
+
+/** Identifiant court du commerçant, à donner avec la preuve de paiement. */
+export function merchantCode(userId: string): string {
+  return `CRF-${userId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
+
+export function proofMessage(code: string, name: string): string {
+  return [
+    "Bonjour, j'ai payé mon abonnement COLEY RELAIS FLOW (" + formatFcfa(MONTHLY_PRICE) + ").",
+    "Identifiant commerçant : " + code,
+    "Nom : " + name,
+    "Voici la preuve de paiement.",
+  ].join("\n");
+}
+
+export function proofLink(code: string, name: string): string {
+  const phone = normalizeWhatsapp(OWNER_WHATSAPP, OWNER_DIAL_CODE);
+  return `https://wa.me/${phone}?text=${encodeURIComponent(proofMessage(code, name))}`;
+}
+
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(
+    new Date(iso),
+  );
+}
+
+export function statusLabel(status: SubscriptionStatus): string {
+  if (status.state === "abonne") return "Abonné jusqu'au " + formatDate(status.until);
+  if (status.state === "essai") return "Essai gratuit jusqu'au " + formatDate(status.until);
+  return "Accès terminé depuis le " + formatDate(status.until);
+}

@@ -1,5 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
   Boxes,
@@ -13,9 +14,12 @@ import {
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { LoadState } from "@/components/bits";
 import { Logo } from "@/components/Logo";
+import { SubscribePanel } from "@/components/Subscribe";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable-client";
+import { getMySubscription } from "@/lib/subscription.functions";
 
 export interface CurrentUser {
   id: string;
@@ -28,6 +32,29 @@ export function useCurrentUser(): CurrentUser {
   const user = useContext(UserContext);
   if (!user) throw new Error("useCurrentUser doit être utilisé dans un écran connecté");
   return user;
+}
+
+export type Subscription = Awaited<ReturnType<typeof getMySubscription>>;
+const SubscriptionContext = createContext<Subscription | null>(null);
+
+export function useSubscription(): Subscription {
+  const subscription = useContext(SubscriptionContext);
+  if (!subscription) throw new Error("useSubscription doit être utilisé dans un écran connecté");
+  return subscription;
+}
+
+function signOut() {
+  void lovable.auth.signOut({ callbackURL: "/" }).then((result) => {
+    if (result?.error) toast.error("La déconnexion n'a pas abouti.");
+  });
+}
+
+function Splash() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center">
+      <Logo className="size-14 animate-pulse" />
+    </div>
+  );
 }
 
 export interface AuthError {
@@ -146,14 +173,16 @@ export function AppShell({
   useEffect(() => {
     if (!isPending && userId === null) queryClient.clear();
   }, [isPending, userId, queryClient]);
+  const fetchSubscription = useServerFn(getMySubscription);
+  const subscription = useQuery({
+    queryKey: ["subscription", userId],
+    queryFn: () => fetchSubscription(),
+    enabled: userId !== null,
+  });
 
   if (!session) {
     if (isPending) {
-      return (
-        <div className="flex min-h-dvh items-center justify-center">
-          <Logo className="size-14 animate-pulse" />
-        </div>
-      );
+      return <Splash />;
     }
     return <SignInScreen authError={authError} />;
   }
@@ -164,8 +193,44 @@ export function AppShell({
   };
   const [first, second, third, fourth] = TABS;
 
+  if (subscription.isPending) return <Splash />;
+  if (subscription.isError) {
+    return (
+      <main className="mx-auto max-w-md px-4 pt-12">
+        <LoadState isPending={false} isError onRetry={() => void subscription.refetch()}>
+          {null}
+        </LoadState>
+      </main>
+    );
+  }
+  const plan = subscription.data;
+
+  if (!plan.active) {
+    return (
+      <main className="mx-auto min-h-dvh max-w-md space-y-4 px-4 pb-10 pt-8">
+        <Logo className="size-12" />
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">S'abonner</h1>
+          <p className="mt-1 text-muted-foreground">
+            {plan.state === "expire" && plan.daysLeft === 0
+              ? "Votre accès est terminé. Abonnez-vous pour retrouver vos commandes et vos comptes."
+              : "Abonnez-vous pour continuer."}
+          </p>
+        </div>
+        <SubscribePanel code={plan.code} name={user.name} />
+        <Button size="touch" variant="outline" className="w-full" onClick={() => void subscription.refetch()}>
+          J'ai été activé, actualiser
+        </Button>
+        <Button size="touch" variant="ghost" className="w-full text-destructive" onClick={signOut}>
+          Se déconnecter
+        </Button>
+      </main>
+    );
+  }
+
   return (
     <UserContext.Provider value={user}>
+      <SubscriptionContext.Provider value={plan}>
       <div className="mx-auto min-h-dvh max-w-md pb-28">
         <header className="sticky top-0 z-20 grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-background/95 px-3">
           {back ? (
@@ -188,6 +253,14 @@ export function AppShell({
             <Settings className="size-6" />
           </Link>
         </header>
+        {plan.state === "essai" && !plan.isAdmin ? (
+          <Link
+            to="/abonnement"
+            className="block bg-accent px-4 py-2 text-center text-sm font-semibold text-accent-foreground"
+          >
+            Essai gratuit : il reste {plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} · S'abonner
+          </Link>
+        ) : null}
         <main className="space-y-4 px-4 pt-4">
           {mounted ? (
             children
@@ -219,6 +292,7 @@ export function AppShell({
           </div>
         </nav>
       </div>
+      </SubscriptionContext.Provider>
     </UserContext.Provider>
   );
 }

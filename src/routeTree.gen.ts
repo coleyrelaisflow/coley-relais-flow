@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AbonnementRouteImport } from './routes/abonnement'
+import { Route as AdministrationRouteImport } from './routes/administration'
 import { Route as ComptesRouteImport } from './routes/comptes'
 import { Route as ReglagesRouteImport } from './routes/reglages'
 import { Route as StockRouteImport } from './routes/stock'
@@ -21,6 +23,16 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AbonnementRoute = AbonnementRouteImport.update({
+  id: '/abonnement',
+  path: '/abonnement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdministrationRoute = AdministrationRouteImport.update({
+  id: '/administration',
+  path: '/administration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComptesRoute = ComptesRouteImport.update({
@@ -61,6 +73,8 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/administration': typeof AdministrationRoute
   '/comptes': typeof ComptesRoute
   '/reglages': typeof ReglagesRoute
   '/stock': typeof StockRoute
@@ -71,6 +85,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/administration': typeof AdministrationRoute
   '/comptes': typeof ComptesRoute
   '/reglages': typeof ReglagesRoute
   '/stock': typeof StockRoute
@@ -82,6 +98,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/administration': typeof AdministrationRoute
   '/comptes': typeof ComptesRoute
   '/reglages': typeof ReglagesRoute
   '/stock': typeof StockRoute
@@ -94,6 +112,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/abonnement'
+    | '/administration'
     | '/comptes'
     | '/reglages'
     | '/stock'
@@ -104,6 +124,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/abonnement'
+    | '/administration'
     | '/comptes'
     | '/reglages'
     | '/stock'
@@ -114,6 +136,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/abonnement'
+    | '/administration'
     | '/comptes'
     | '/reglages'
     | '/stock'
@@ -125,6 +149,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AbonnementRoute: typeof AbonnementRoute
+  AdministrationRoute: typeof AdministrationRoute
   ComptesRoute: typeof ComptesRoute
   ReglagesRoute: typeof ReglagesRoute
   StockRoute: typeof StockRoute
@@ -141,6 +167,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/abonnement': {
+      id: '/abonnement'
+      path: '/abonnement'
+      fullPath: '/abonnement'
+      preLoaderRoute: typeof AbonnementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/administration': {
+      id: '/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AdministrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comptes': {
@@ -197,6 +237,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AbonnementRoute: AbonnementRoute,
+  AdministrationRoute: AdministrationRoute,
   ComptesRoute: ComptesRoute,
   ReglagesRoute: ReglagesRoute,
   StockRoute: StockRoute,

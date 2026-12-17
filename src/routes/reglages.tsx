@@ -1,13 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { AppShell, useCurrentUser } from "@/components/AppShell";
+import { AppShell, useCurrentUser, useSubscription } from "@/components/AppShell";
 import { Card, Field, fieldClass, NativeSelect } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable-client";
+import { statusLabel } from "@/lib/subscription";
 import { useDeleteRelay, useRelays, useSaveRelay, useSaveSettings, useSettings } from "@/lib/data";
 
 export const Route = createFileRoute("/reglages")({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/reglages")({
 
 function SettingsPage() {
   const user = useCurrentUser();
+  const plan = useSubscription();
   const settings = useSettings();
   const saveSettings = useSaveSettings();
   const relays = useRelays();
@@ -132,6 +134,22 @@ function SettingsPage() {
             Ajouter
           </Button>
         </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-bold">Mon abonnement</h2>
+        <p className="text-sm text-muted-foreground">
+          {plan.isAdmin ? "Compte administrateur" : statusLabel(plan)}
+        </p>
+        {plan.isAdmin ? (
+          <Button asChild size="touch" variant="outline" className="w-full">
+            <Link to="/administration">Administration</Link>
+          </Button>
+        ) : (
+          <Button asChild size="touch" variant="outline" className="w-full">
+            <Link to="/abonnement">S'abonner ou renouveler</Link>
+          </Button>
+        )}
       </section>
 
       <section className="space-y-3">
