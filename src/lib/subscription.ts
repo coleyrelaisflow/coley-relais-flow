@@ -12,7 +12,7 @@ export const DEPOSIT_NUMBERS = [
 ] as const;
 
 /** WhatsApp du propriétaire pour les preuves de paiement. Vide : WhatsApp laisse choisir le contact. */
-export const OWNER_WHATSAPP = "";
+export const OWNER_WHATSAPP = "679650671";
 const OWNER_DIAL_CODE = "237";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -49,6 +49,37 @@ export function subscriptionStatus(
 export function extendPaidUntil(paidUntil: string | null, now: Date): string {
   const current = paidUntil === null ? 0 : new Date(paidUntil).getTime();
   return new Date(Math.max(current, now.getTime()) + SUBSCRIPTION_DAYS * DAY_MS).toISOString();
+}
+
+/** Suspension : l'accès s'arrête tout de suite, jusqu'à la prochaine activation. */
+export function suspendedDates(
+  merchant: { trial_ends_at: string },
+  now: Date,
+): { trial_ends_at: string; paid_until: null } {
+  const trialEnd = Math.min(new Date(merchant.trial_ends_at).getTime(), now.getTime());
+  return { trial_ends_at: new Date(trialEnd).toISOString(), paid_until: null };
+}
+
+/** Un code PIN contient de 4 à 8 chiffres. */
+export function isValidPin(pin: string): boolean {
+  return /^\d{4,8}$/.test(pin);
+}
+
+const STATE_LABELS: Record<SubscriptionState, string> = {
+  essai: "Essai gratuit",
+  abonne: "Actif",
+  expire: "Expiré",
+};
+
+export function stateLabel(state: SubscriptionState): string {
+  return STATE_LABELS[state];
+}
+
+export function daysLeftLabel(status: SubscriptionStatus): string {
+  const days = status.daysLeft + " jour" + (status.daysLeft > 1 ? "s" : "");
+  if (status.state === "essai") return "Essai gratuit : il reste " + days;
+  if (status.state === "abonne") return "Abonnement : il reste " + days;
+  return "Accès terminé";
 }
 
 /** Identifiant court du commerçant, à donner avec la preuve de paiement. */

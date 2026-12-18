@@ -4,7 +4,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Card, Empty, LoadState, StatusBadge } from "@/components/bits";
 import { Button } from "@/components/ui/button";
-import { useOrdersList } from "@/lib/data";
+import { useOrdersList, useStatusCounts } from "@/lib/data";
 import { amountDue, formatFcfa, isStatus, STATUS_SHORT, STATUSES } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 
@@ -38,13 +38,15 @@ function OrdersList() {
   const { statut } = Route.useSearch();
   const orders = useOrdersList(statut ?? null);
   const list = orders.data ?? [];
+  const counts = useStatusCounts().data;
+  const count = (value: number | undefined) => (counts ? ` (${value ?? 0})` : "");
   const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
   return (
     <>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtrer par statut">
         <Link to="/commandes" className={cn(chip, statut === undefined && chipActive)}>
-          Toutes
+          Toutes{count(counts?.total)}
         </Link>
         {STATUSES.map((status) => (
           <Link
@@ -54,6 +56,7 @@ function OrdersList() {
             className={cn(chip, statut === status && chipActive)}
           >
             {STATUS_SHORT[status]}
+            {count(counts?.counts[status])}
           </Link>
         ))}
       </div>

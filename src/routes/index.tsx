@@ -4,7 +4,7 @@ import { AlertTriangle, ChevronRight, Plus } from "lucide-react";
 import { AppShell, useCurrentUser } from "@/components/AppShell";
 import { Card, Empty, LoadState, StatusBadge } from "@/components/bits";
 import { Button } from "@/components/ui/button";
-import { useDashboardOrders, useProducts } from "@/lib/data";
+import { useDashboardOrders, useProducts, useStatusCounts } from "@/lib/data";
 import {
   ACTIVE_STATUSES,
   amountDue,
@@ -13,6 +13,8 @@ import {
   formatFcfa,
   isLowStock,
   localDay,
+  STATUS_SHORT,
+  STATUSES,
   summarizeDeliveries,
 } from "@/lib/domain";
 
@@ -77,12 +79,16 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "pr
   );
 }
 
+const statusTile =
+  "grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 shadow-card";
+
 function Dashboard() {
   const user = useCurrentUser();
   const today = localDay(new Date());
   const { start } = dayRange(today);
   const orders = useDashboardOrders(start);
   const products = useProducts();
+  const statusCounts = useStatusCounts().data;
 
   const all = orders.data ?? [];
   const todays = all.filter((order) => order.created_at >= start || new Date(order.created_at) >= new Date(start));
@@ -127,6 +133,24 @@ function Dashboard() {
           <Stat label="Livraisons réussies" value={rate === null ? "—" : `${rate} %`} />
           <div className="col-span-2">
             <Stat label="Encaissé aujourd'hui" value={formatFcfa(collectedToday)} />
+          </div>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">Mes commandes par statut</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <Link to="/commandes" className={statusTile}>
+              <span className="truncate font-semibold">Toutes</span>
+              <span className="text-lg font-extrabold">{statusCounts?.total ?? "—"}</span>
+            </Link>
+            {STATUSES.map((status) => (
+              <Link key={status} to="/commandes" search={{ statut: status }} className={statusTile}>
+                <span className="truncate font-semibold">{STATUS_SHORT[status]}</span>
+                <span className="text-lg font-extrabold">
+                  {statusCounts ? (statusCounts.counts[status] ?? 0) : "—"}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
 

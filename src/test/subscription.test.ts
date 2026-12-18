@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { extendPaidUntil, merchantCode, proofMessage, subscriptionStatus } from "@/lib/subscription";
+import {
+  extendPaidUntil,
+  isValidPin,
+  merchantCode,
+  proofLink,
+  proofMessage,
+  subscriptionStatus,
+  suspendedDates,
+} from "@/lib/subscription";
 
 const signup = new Date("2026-12-01T10:00:00Z");
 const trial = { trial_ends_at: "2026-12-08T10:00:00Z", paid_until: null };
@@ -39,5 +47,25 @@ describe("abonnement", () => {
     const code = merchantCode("27f11cf9-0c42-455d-aeb5-483b451bc4e2");
     expect(code).toBe("CRF-27F11CF9");
     expect(proofMessage(code, "Awa")).toContain("Identifiant commerçant : CRF-27F11CF9");
+  });
+
+  it("la suspension bloque tout de suite un compte en essai ou abonné", () => {
+    const now = new Date("2026-12-03T10:00:00Z");
+    const paid = { ...trial, paid_until: "2027-01-19T08:00:00Z" };
+    for (const merchant of [trial, paid]) {
+      const status = subscriptionStatus({ ...merchant, ...suspendedDates(merchant, now) }, now);
+      expect(status.state).toBe("expire");
+      expect(status.active).toBe(false);
+    }
+  });
+
+  it("la preuve de paiement part vers le WhatsApp du propriétaire (+237 679650671)", () => {
+    expect(proofLink("CRF-27F11CF9", "Awa")).toContain("https://wa.me/237679650671?");
+  });
+
+  it("un code PIN contient de 4 à 8 chiffres", () => {
+    expect(isValidPin("2026")).toBe(true);
+    expect(isValidPin("123")).toBe(false);
+    expect(isValidPin("12ab")).toBe(false);
   });
 });

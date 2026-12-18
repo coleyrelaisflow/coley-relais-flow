@@ -2,8 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { extendPaidUntil, merchantCode, subscriptionStatus } from "@/lib/subscription";
-import { checkPin, ensureMerchant, listMerchants, setPaidUntil } from "@/lib/subscription.server";
+import { extendPaidUntil, isValidPin, merchantCode, subscriptionStatus, suspendedDates } from "@/lib/subscription";
+import {
+  ensureMerchant,
+  listMerchants,
+  savePin,
+  setPaidUntil,
+  suspendMerchant,
+  verifyPin,
+} from "@/lib/subscription.server";
 
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -34,7 +41,7 @@ async function denyUnlessAdmin(
 ): Promise<Denied | null> {
   const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (role.data !== true) return { ok: false, reason: "forbidden" };
-  const pinCheck = checkPin(pin);
+  const pinCheck = await verifyPin(pin);
   if (pinCheck === "missing") return { ok: false, reason: "not_configured" };
   if (pinCheck === "wrong") return { ok: false, reason: "pin" };
   return null;
@@ -57,6 +64,7 @@ export const adminListMerchants = createServerFn({ method: "POST" })
         code: merchantCode(row.user_id),
         name: row.name,
         email: row.email,
+        phone: row.phone,
         createdAt: row.created_at,
         status: subscriptionStatus(row, now),
       })),
@@ -72,4 +80,25 @@ export const adminActivateSubscription = createServerFn({ method: "POST" })
     const now = new Date();
     const found = await setPaidUntil(data.userId, (current) => extendPaidUntil(current, now));
     return { ok: true as const, found };
+  });
+
+export const adminSuspendSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ pin: pinSchema, userId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const denied = await denyUnlessAdmin(context, data.pin);
+    if (denied) return denied;
+    const now = new Date();
+    const found = await suspendMerchant(data.userId, (current) => suspendedDates(current, now));
+    return { ok: true as const, found };
+  });
+
+export const adminChangePin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ pin: pinSchema, newPin: z.string().refine(isValidPin) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const denied = await denyUnlessAdmin(context, data.pin);
+    if (denied) return denied;
+    await savePin(data.newPin);
+    return { ok: true as const };
   });

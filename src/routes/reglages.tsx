@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Trash2 } from "lucide-react";
+import { Lock, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -8,7 +8,7 @@ import { Card, Field, fieldClass, NativeSelect } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable-client";
-import { statusLabel } from "@/lib/subscription";
+import { daysLeftLabel, statusLabel } from "@/lib/subscription";
 import { useDeleteRelay, useRelays, useSaveRelay, useSaveSettings, useSettings } from "@/lib/data";
 
 export const Route = createFileRoute("/reglages")({
@@ -39,6 +39,7 @@ function SettingsPage() {
   const removeRelay = useDeleteRelay();
   const [shop, setShop] = useState("");
   const [dial, setDial] = useState("237");
+  const [myPhone, setMyPhone] = useState("");
   const [name, setName] = useState("");
   const [kind, setKind] = useState("livreur");
   const [phone, setPhone] = useState("");
@@ -48,13 +49,14 @@ function SettingsPage() {
     if (settings.data) {
       setShop(settings.data.shop_name);
       setDial(settings.data.dial_code);
+      setMyPhone(settings.data.phone);
     }
   }, [settings.data]);
 
   const submitShop = (event: FormEvent) => {
     event.preventDefault();
     saveSettings.mutate(
-      { user_id: user.id, shop_name: shop.trim(), dial_code: dial.replace(/\D/g, "") || "237" },
+      { user_id: user.id, shop_name: shop.trim(), dial_code: dial.replace(/\D/g, "") || "237", phone: myPhone.trim() },
       { onSuccess: () => toast.success("Réglages enregistrés"), onError: failed },
     );
   };
@@ -81,6 +83,9 @@ function SettingsPage() {
         <h2 className="text-base font-bold">Ma boutique</h2>
         <Field label="Nom de la boutique" htmlFor="shop" hint="Il signe vos messages WhatsApp.">
           <Input id="shop" className={fieldClass} value={shop} onChange={(e) => setShop(e.target.value)} />
+        </Field>
+        <Field label="Mon numéro de téléphone" htmlFor="my-phone">
+          <Input id="my-phone" className={fieldClass} type="tel" value={myPhone} onChange={(e) => setMyPhone(e.target.value)} />
         </Field>
         <Field label="Indicatif du pays" htmlFor="dial" hint="237 pour le Cameroun, 225 pour la Côte d'Ivoire…">
           <Input id="dial" className={fieldClass} inputMode="numeric" value={dial} onChange={(e) => setDial(e.target.value)} />
@@ -138,14 +143,15 @@ function SettingsPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-bold">Mon abonnement</h2>
-        <p className="text-sm text-muted-foreground">
-          {plan.isAdmin ? "Compte administrateur" : statusLabel(plan)}
-        </p>
         {plan.isAdmin ? (
-          <Button asChild size="touch" variant="outline" className="w-full">
-            <Link to="/administration">Administration</Link>
-          </Button>
+          <p className="text-sm text-muted-foreground">Compte administrateur</p>
         ) : (
+          <div className="rounded-2xl bg-accent p-4 text-accent-foreground">
+            <p className="text-lg font-extrabold">{daysLeftLabel(plan)}</p>
+            <p className="mt-1 text-sm">{statusLabel(plan)}</p>
+          </div>
+        )}
+        {plan.isAdmin ? null : (
           <Button asChild size="touch" variant="outline" className="w-full">
             <Link to="/abonnement">S'abonner ou renouveler</Link>
           </Button>
@@ -179,6 +185,14 @@ function SettingsPage() {
           Se déconnecter
         </Button>
       </section>
+
+      {plan.isAdmin ? (
+        <Button asChild size="touch" className="w-full">
+          <Link to="/administration">
+            <Lock /> Espace Administrateur
+          </Link>
+        </Button>
+      ) : null}
     </>
   );
 }

@@ -62,6 +62,24 @@ export function useOrdersList(status: string | null) {
   });
 }
 
+/** Nombre de commandes par statut, calculé dans la base sur toutes les commandes du vendeur. */
+export function useStatusCounts() {
+  return useQuery({
+    queryKey: ["orders", "counts"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("order_status_counts");
+      if (error) throw error;
+      const counts: Record<string, number> = {};
+      let total = 0;
+      for (const row of data) {
+        counts[row.status] = Number(row.total);
+        total += Number(row.total);
+      }
+      return { counts, total };
+    },
+  });
+}
+
 export function useOrder(id: string) {
   return useQuery({
     queryKey: ["orders", "one", id],
@@ -183,7 +201,7 @@ export function useDeleteProduct() {
 }
 
 export function useSaveSettings() {
-  return useWrite(async (input: { user_id: string; shop_name: string; dial_code: string }) => {
+  return useWrite(async (input: { user_id: string; shop_name: string; dial_code: string; phone: string }) => {
     const { error } = await supabase
       .from("seller_settings")
       .upsert({ ...input, updated_at: new Date().toISOString() }, { onConflict: "user_id" });

@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_settings: {
+        Row: {
+          id: boolean
+          pin_hash: string
+          pin_salt: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          pin_hash: string
+          pin_salt: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          pin_hash?: string
+          pin_salt?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       merchants: {
         Row: {
           created_at: string
@@ -187,6 +209,7 @@ export type Database = {
         Row: {
           created_at: string
           dial_code: string
+          phone: string
           shop_name: string
           updated_at: string
           user_id: string
@@ -195,6 +218,7 @@ export type Database = {
         Insert: {
           created_at?: string
           dial_code?: string
+          phone?: string
           shop_name?: string
           updated_at?: string
           user_id?: string
@@ -202,6 +226,7 @@ export type Database = {
         Update: {
           created_at?: string
           dial_code?: string
+          phone?: string
           shop_name?: string
           updated_at?: string
           user_id?: string
@@ -275,6 +300,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      order_status_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          status: string
+          total: number
+        }[]
       }
     }
     Enums: {
