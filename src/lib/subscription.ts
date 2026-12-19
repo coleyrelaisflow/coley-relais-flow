@@ -10,6 +10,8 @@ export const OPERATORS = {
   momo: { label: "MTN MoMo", number: "679 650 671", ussd: "*126#" },
   om: { label: "Orange Money", number: "697 977 182", ussd: "#150#" },
 } as const;
+export const DEPOSIT_NUMBERS = OPERATORS;
+
 export type Operator = keyof typeof OPERATORS;
 
 export function isOperator(value: string): value is Operator {
