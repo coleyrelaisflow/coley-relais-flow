@@ -187,8 +187,30 @@ export function deliveryRate(orders: readonly { status: string }[]): number | nu
   return finished === 0 ? null : Math.round((delivered / finished) * 100);
 }
 
+/** Seuil par défaut : alerte quand il reste moins de 5 unités. */
+export const DEFAULT_LOW_STOCK = 5;
+
+export const SALE_TYPES = ["magasin", "livraison"] as const;
+export type SaleType = (typeof SALE_TYPES)[number];
+export const SALE_TYPE_LABELS: Record<SaleType, string> = {
+  magasin: "Vente en magasin (Sur place)",
+  livraison: "Livraison (Coursier / Point relais)",
+};
+
+/** Recettes encaissées, séparées entre ventes en magasin et ventes en livraison. */
+export function splitReceipts(orders: readonly (DeliveredOrder & { sale_type: string })[]): {
+  magasin: number;
+  livraison: number;
+  total: number;
+} {
+  const magasin = summarizeDeliveries(orders.filter((o) => o.sale_type === "magasin")).collected;
+  const livraison = summarizeDeliveries(orders.filter((o) => o.sale_type !== "magasin")).collected;
+  return { magasin, livraison, total: magasin + livraison };
+}
+
+/** Alerte de stock faible : il reste moins d'unités que le seuil. */
 export function isLowStock(product: { stock: number; low_stock_threshold: number }): boolean {
-  return product.stock <= product.low_stock_threshold;
+  return product.stock < product.low_stock_threshold;
 }
 
 /** Date locale au format AAAA-MM-JJ. */

@@ -5,11 +5,32 @@ export const TRIAL_DAYS = 7;
 export const SUBSCRIPTION_DAYS = 30;
 export const MONTHLY_PRICE = 5000;
 
-/** Numéros du propriétaire pour le dépôt direct. */
-export const DEPOSIT_NUMBERS = [
-  { label: "MTN MoMo", number: "679 650 671" },
-  { label: "Orange Money", number: "697 977 182" },
-] as const;
+/** Numéros du propriétaire pour le dépôt direct, et code à composer pour ouvrir le menu de l'opérateur. */
+export const OPERATORS = {
+  momo: { label: "MTN MoMo", number: "679 650 671", ussd: "*126#" },
+  om: { label: "Orange Money", number: "697 977 182", ussd: "#150#" },
+} as const;
+export type Operator = keyof typeof OPERATORS;
+
+export function isOperator(value: string): value is Operator {
+  return value === "momo" || value === "om";
+}
+
+/** Lien qui ouvre le clavier du téléphone sur le menu de l'opérateur. */
+export function ussdLink(operator: Operator): string {
+  return "tel:" + encodeURIComponent(OPERATORS[operator].ussd);
+}
+
+/** ID de transaction Mobile Money : lettres, chiffres, points et tirets, sans espaces. */
+export function cleanTransactionRef(raw: string): string {
+  return raw.trim().replace(/\s+/g, "");
+}
+export function isValidTransactionRef(ref: string): boolean {
+  return /^[A-Za-z0-9._-]{4,40}$/.test(ref);
+}
+
+/** Rappel de réabonnement : affiché pendant les 5 derniers jours de l'abonnement. */
+export const REMINDER_DAYS = 5;
 
 /** WhatsApp du propriétaire pour les preuves de paiement. Vide : WhatsApp laisse choisir le contact. */
 export const OWNER_WHATSAPP = "679650671";
@@ -87,18 +108,46 @@ export function merchantCode(userId: string): string {
   return `CRF-${userId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
-export function proofMessage(code: string, name: string): string {
+export interface PaymentProof {
+  operator: Operator;
+  transactionRef: string;
+}
+
+export function proofMessage(code: string, name: string, payment?: PaymentProof): string {
   return [
     "Bonjour, j'ai payé mon abonnement COLEY RELAIS FLOW (" + formatFcfa(MONTHLY_PRICE) + ").",
     "Identifiant commerçant : " + code,
     "Nom : " + name,
+    ...(payment ? ["Payé par : " + OPERATORS[payment.operator].label] : []),
+    ...(payment && payment.transactionRef !== "" ? ["ID de transaction : " + payment.transactionRef] : []),
     "Voici la preuve de paiement.",
   ].join("\n");
 }
 
-export function proofLink(code: string, name: string): string {
+export function proofLink(code: string, name: string, payment?: PaymentProof): string {
   const phone = normalizeWhatsapp(OWNER_WHATSAPP, OWNER_DIAL_CODE);
-  return `https://wa.me/${phone}?text=${encodeURIComponent(proofMessage(code, name))}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(proofMessage(code, name, payment))}`;
+}
+
+export function renewalReminder(status: SubscriptionStatus): string | null {
+  if (status.state !== "abonne" || status.daysLeft > REMINDER_DAYS) return null;
+  const days = status.daysLeft + " jour" + (status.daysLeft > 1 ? "s" : "");
+  return "Votre abonnement se termine dans " + days + " · Se réabonner";
+}
+
+/** Compteurs de l'Espace Administrateur. Chiffre d'affaires : nombre d'activations × tarif mensuel. */
+export function adminStats(
+  merchants: readonly { status: { state: SubscriptionState }; activations: number }[],
+): { total: number; actifs: number; essai: number; revenue: number } {
+  let actifs = 0;
+  let essai = 0;
+  let activations = 0;
+  for (const merchant of merchants) {
+    if (merchant.status.state === "abonne") actifs += 1;
+    if (merchant.status.state === "essai") essai += 1;
+    activations += merchant.activations;
+  }
+  return { total: merchants.length, actifs, essai, revenue: activations * MONTHLY_PRICE };
 }
 
 export function formatDate(iso: string): string {

@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       admin_settings: {
         Row: {
+          auto_activate: boolean
           id: boolean
           pin_hash: string
           pin_salt: string
@@ -23,12 +24,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_activate?: boolean
           id?: boolean
           pin_hash: string
           pin_salt: string
           updated_at?: string
         }
         Update: {
+          auto_activate?: boolean
           id?: boolean
           pin_hash?: string
           pin_salt?: string
@@ -36,8 +39,31 @@ export type Database = {
         }
         Relationships: []
       }
+      merchant_locks: {
+        Row: {
+          pin_hash: string
+          pin_salt: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          pin_hash: string
+          pin_salt: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          pin_hash?: string
+          pin_salt?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       merchants: {
         Row: {
+          activations_count: number
           created_at: string
           email: string
           name: string
@@ -47,6 +73,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activations_count?: number
           created_at?: string
           email?: string
           name?: string
@@ -55,6 +82,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          activations_count?: number
           created_at?: string
           email?: string
           name?: string
@@ -79,6 +107,7 @@ export type Database = {
           product_id: string | null
           quantity: number
           relay_id: string | null
+          sale_type: string
           status: string
           total_amount: number
           updated_at: string
@@ -100,6 +129,7 @@ export type Database = {
           product_id?: string | null
           quantity?: number
           relay_id?: string | null
+          sale_type?: string
           status?: string
           total_amount?: number
           updated_at?: string
@@ -120,6 +150,7 @@ export type Database = {
           product_id?: string | null
           quantity?: number
           relay_id?: string | null
+          sale_type?: string
           status?: string
           total_amount?: number
           updated_at?: string
@@ -142,6 +173,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          operator: string
+          processed_at: string | null
+          status: string
+          transaction_ref: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          operator: string
+          processed_at?: string | null
+          status?: string
+          transaction_ref: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          operator?: string
+          processed_at?: string | null
+          status?: string
+          transaction_ref?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       products: {
         Row: {

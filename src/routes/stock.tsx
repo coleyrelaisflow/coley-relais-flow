@@ -8,7 +8,7 @@ import { Card, Empty, Field, fieldClass, LoadState } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDeleteProduct, useProducts, useSaveProduct, useUpdateProduct } from "@/lib/data";
-import { formatFcfa, isLowStock, parseAmount } from "@/lib/domain";
+import { DEFAULT_LOW_STOCK, formatFcfa, isLowStock, parseAmount } from "@/lib/domain";
 
 export const Route = createFileRoute("/stock")({
   head: () => ({
@@ -39,7 +39,7 @@ function Stock() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [threshold, setThreshold] = useState("3");
+  const [threshold, setThreshold] = useState(String(DEFAULT_LOW_STOCK));
   const failed = () => toast.error("Enregistrement impossible. Réessayez.");
 
   const submit = (event: FormEvent) => {
@@ -84,7 +84,7 @@ function Stock() {
                 <p className="text-sm text-muted-foreground">{formatFcfa(product.price)}</p>
                 {isLowStock(product) ? (
                   <p className="text-sm font-bold text-destructive">
-                    {product.stock <= 0 ? "Rupture de stock" : "Stock bas"}
+                    {product.stock <= 0 ? "Rupture de stock" : "Stock faible"}
                   </p>
                 ) : null}
               </div>
@@ -149,7 +149,7 @@ function Stock() {
           <Field label="En stock" htmlFor="p-stock">
             <Input id="p-stock" className={fieldClass} inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value)} />
           </Field>
-          <Field label="Alerte à" htmlFor="p-threshold">
+          <Field label="Alerte sous" htmlFor="p-threshold">
             <Input id="p-threshold" className={fieldClass} inputMode="numeric" value={threshold} onChange={(e) => setThreshold(e.target.value)} />
           </Field>
         </div>

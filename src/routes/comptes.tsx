@@ -45,7 +45,11 @@ function Accounts() {
   const all = orders.data ?? [];
   const startDate = new Date(start);
   const delivered = all.filter(
-    (o) => o.status === "livree" && o.delivered_at !== null && new Date(o.delivered_at) >= startDate,
+    (o) =>
+      o.sale_type !== "magasin" &&
+      o.status === "livree" &&
+      o.delivered_at !== null &&
+      new Date(o.delivered_at) >= startDate,
   );
   const total = summarizeDeliveries(delivered);
 

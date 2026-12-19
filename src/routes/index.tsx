@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ChevronRight, Plus } from "lucide-react";
+import { AlertTriangle, ChevronRight, Store, Truck } from "lucide-react";
 
 import { AppShell, useCurrentUser } from "@/components/AppShell";
 import { Card, Empty, LoadState, StatusBadge } from "@/components/bits";
@@ -13,9 +13,9 @@ import {
   formatFcfa,
   isLowStock,
   localDay,
+  splitReceipts,
   STATUS_SHORT,
   STATUSES,
-  summarizeDeliveries,
 } from "@/lib/domain";
 
 export const Route = createFileRoute("/")({
@@ -98,8 +98,8 @@ function Dashboard() {
   const toCollect = all
     .filter((order) => (ACTIVE_STATUSES as readonly string[]).includes(order.status))
     .reduce((sum, order) => sum + amountDue(order), 0);
-  const rate = deliveryRate(todays);
-  const collectedToday = summarizeDeliveries(deliveredToday).collected;
+  const rate = deliveryRate(todays.filter((order) => order.sale_type !== "magasin"));
+  const receipts = splitReceipts(deliveredToday);
   const lowStock = (products.data ?? []).filter(isLowStock);
   const dateLabel = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
@@ -114,11 +114,18 @@ function Dashboard() {
         <p className="truncate text-xl font-bold">Bonjour {user.name.split(" ")[0]}</p>
       </div>
 
-      <Button asChild size="touch" variant="highlight" className="w-full">
-        <Link to="/commandes/nouvelle">
-          <Plus /> Nouvelle commande
-        </Link>
-      </Button>
+      <div className="grid grid-cols-2 gap-3">
+        <Button asChild size="touch" variant="highlight" className="w-full px-2">
+          <Link to="/commandes/nouvelle" search={{ type: "magasin" }}>
+            <Store /> Vente magasin
+          </Link>
+        </Button>
+        <Button asChild size="touch" className="w-full px-2">
+          <Link to="/commandes/nouvelle">
+            <Truck /> Livraison
+          </Link>
+        </Button>
+      </div>
 
       <LoadState
         isPending={orders.isPending}
@@ -131,8 +138,16 @@ function Dashboard() {
           </div>
           <Stat label="Commandes du jour" value={String(todays.length)} />
           <Stat label="Livraisons réussies" value={rate === null ? "—" : `${rate} %`} />
-          <div className="col-span-2">
-            <Stat label="Encaissé aujourd'hui" value={formatFcfa(collectedToday)} />
+        </section>
+
+        <section aria-label="Recettes du jour" className="space-y-2">
+          <h2 className="text-base font-bold">Recettes du jour</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <Stat label="Ventes Magasin" value={formatFcfa(receipts.magasin)} />
+            <Stat label="Ventes Livraison" value={formatFcfa(receipts.livraison)} />
+            <div className="col-span-2">
+              <Stat label="Total encaissé" value={formatFcfa(receipts.total)} />
+            </div>
           </div>
         </section>
 
@@ -155,7 +170,7 @@ function Dashboard() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold">Alertes de stock bas</h2>
+          <h2 className="text-base font-bold">Alertes de stock faible</h2>
           {lowStock.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucune alerte. Tout est en ordre.</p>
           ) : (
@@ -187,7 +202,7 @@ function Dashboard() {
           {todays.length === 0 ? (
             <Empty
               title="Aucune commande aujourd'hui"
-              text="Appuyez sur « Nouvelle commande » pour enregistrer la première."
+              text="Appuyez sur « Vente magasin » ou « Livraison » pour enregistrer la première."
             />
           ) : (
             <Card className="divide-y divide-border p-0">
