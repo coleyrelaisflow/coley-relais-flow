@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { AppShell, useCurrentUser, useSubscription } from "@/components/AppShell";
 import { Card, Field, fieldClass, NativeSelect } from "@/components/bits";
+import { SecuritySection } from "@/components/Security";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable-client";
@@ -157,6 +158,8 @@ function SettingsPage() {
           </Button>
         )}
       </section>
+
+      <SecuritySection userId={user.id} name={user.name} hasLock={plan.hasLock} />
 
       <section className="space-y-3">
         <h2 className="text-base font-bold">Mon compte</h2>

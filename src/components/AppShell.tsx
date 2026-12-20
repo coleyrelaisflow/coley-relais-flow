@@ -11,14 +11,18 @@ import {
   Settings,
   Wallet,
 } from "lucide-react";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { LoadState } from "@/components/bits";
+import { Field, fieldClass, LoadState } from "@/components/bits";
 import { Logo } from "@/components/Logo";
+import { isUnlocked, LockScreen, markUnlocked } from "@/components/Security";
 import { SubscribePanel } from "@/components/Subscribe";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable-client";
+import { useSaveSettings, useSettings } from "@/lib/data";
+import { renewalReminder } from "@/lib/subscription";
 import { getMySubscription } from "@/lib/subscription.functions";
 
 export interface CurrentUser {
@@ -111,6 +115,17 @@ function SignInScreen({ authError }: { authError: AuthError | null }) {
         ) : null}
         <Button
           size="touch"
+          variant="highlight"
+          className="h-auto min-h-14 w-full whitespace-normal py-3"
+          onClick={() => {
+            void lovable.auth.signUp(options).then(done);
+          }}
+        >
+          Démarrer mon essai gratuit de 7 jours
+        </Button>
+        <Button
+          size="touch"
+          variant="outline"
           className="w-full"
           onClick={() => {
             void lovable.auth.signIn(options).then(done);
@@ -118,19 +133,75 @@ function SignInScreen({ authError }: { authError: AuthError | null }) {
         >
           Se connecter
         </Button>
-        <Button
-          size="touch"
-          variant="outline"
-          className="w-full"
-          onClick={() => {
-            void lovable.auth.signUp(options).then(done);
-          }}
-        >
-          Créer un compte
-        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          Créez votre compte avec votre e-mail et un mot de passe, ou avec Google.
+        </p>
       </div>
     </main>
   );
+}
+
+/** Première visite : le commerçant donne le nom de sa boutique et son téléphone. */
+function Welcome({ userId }: { userId: string }) {
+  const save = useSaveSettings();
+  const [shop, setShop] = useState("");
+  const [phone, setPhone] = useState("");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (shop.trim() === "") return;
+    save.mutate(
+      { user_id: userId, shop_name: shop.trim(), dial_code: "237", phone: phone.trim() },
+      {
+        onSuccess: () => toast.success("Bienvenue ! Votre essai gratuit de 7 jours a démarré."),
+        onError: () => toast.error("Enregistrement impossible. Réessayez."),
+      },
+    );
+  };
+  return (
+    <main className="mx-auto min-h-dvh max-w-md space-y-5 px-5 pb-10 pt-10">
+      <Logo className="size-16" />
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight">Bienvenue !</h1>
+        <p className="mt-1 text-muted-foreground">
+          Encore deux informations et votre essai gratuit de 7 jours commence.
+        </p>
+      </div>
+      <form onSubmit={submit} className="space-y-4">
+        <Field label="Nom de votre boutique" htmlFor="w-shop">
+          <Input
+            id="w-shop"
+            className={fieldClass}
+            placeholder="Boutique Chez Paul"
+            value={shop}
+            onChange={(e) => setShop(e.target.value)}
+            required
+          />
+        </Field>
+        <Field label="Votre numéro de téléphone" htmlFor="w-phone">
+          <Input
+            id="w-phone"
+            className={fieldClass}
+            type="tel"
+            inputMode="tel"
+            placeholder="6 77 12 34 56"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </Field>
+        <Button type="submit" size="touch" variant="highlight" className="w-full" disabled={save.isPending}>
+          Commencer
+        </Button>
+      </form>
+    </main>
+  );
+}
+
+/** Demande le nom de la boutique à la première visite, puis affiche l'écran. */
+function FirstVisitGate({ userId, children }: { userId: string; children: ReactNode }) {
+  const settings = useSettings();
+  if (settings.isPending) return <Splash />;
+  if (settings.data === null) return <Welcome userId={userId} />;
+  return <>{children}</>;
 }
 
 const TABS = [
@@ -170,6 +241,10 @@ export function AppShell({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const userId = session?.user.id ?? null;
+  const [unlocked, setUnlocked] = useState<boolean | null>(null);
+  useEffect(() => {
+    setUnlocked(userId === null ? null : isUnlocked(userId));
+  }, [userId]);
   useEffect(() => {
     if (!isPending && userId === null) queryClient.clear();
   }, [isPending, userId, queryClient]);
@@ -204,6 +279,22 @@ export function AppShell({
     );
   }
   const plan = subscription.data;
+  const reminder = renewalReminder(plan);
+
+  if (plan.hasLock && unlocked !== true) {
+    if (unlocked === null) return <Splash />;
+    return (
+      <LockScreen
+        userId={user.id}
+        code={plan.code}
+        name={user.name}
+        onUnlocked={() => {
+          markUnlocked(user.id);
+          setUnlocked(true);
+        }}
+      />
+    );
+  }
 
   if (!plan.active) {
     return (
@@ -231,24 +322,29 @@ export function AppShell({
   return (
     <UserContext.Provider value={user}>
       <SubscriptionContext.Provider value={plan}>
+      <FirstVisitGate userId={user.id}>
       <div className="mx-auto min-h-dvh max-w-md pb-28">
-        <header className="sticky top-0 z-20 grid h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-background/95 px-3">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-background/95 px-3">
           {back ? (
             <Link
               to="/commandes"
               aria-label="Retour aux commandes"
-              className="flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent"
             >
               <ArrowLeft className="size-6" />
             </Link>
-          ) : (
-            <Logo className="ml-1 size-9" />
-          )}
-          <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
+          ) : null}
+          <Logo className="size-10 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-extrabold uppercase tracking-wide text-primary">
+              Coley Relais Flow
+            </p>
+            <h1 className="truncate text-lg font-bold leading-tight tracking-tight">{title}</h1>
+          </div>
           <Link
             to="/reglages"
             aria-label="Réglages"
-            className="flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent"
           >
             <Settings className="size-6" />
           </Link>
@@ -259,6 +355,14 @@ export function AppShell({
             className="block bg-accent px-4 py-2 text-center text-sm font-semibold text-accent-foreground"
           >
             Essai gratuit : il reste {plan.daysLeft} jour{plan.daysLeft > 1 ? "s" : ""} · S'abonner
+          </Link>
+        ) : null}
+        {reminder !== null && !plan.isAdmin ? (
+          <Link
+            to="/abonnement"
+            className="block bg-highlight px-4 py-2 text-center text-sm font-bold text-highlight-foreground"
+          >
+            {reminder}
           </Link>
         ) : null}
         <main className="space-y-4 px-4 pt-4">
@@ -292,6 +396,7 @@ export function AppShell({
           </div>
         </nav>
       </div>
+      </FirstVisitGate>
       </SubscriptionContext.Provider>
     </UserContext.Provider>
   );

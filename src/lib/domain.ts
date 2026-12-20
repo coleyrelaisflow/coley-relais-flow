@@ -41,7 +41,7 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   especes: "Espèces",
   om: "Orange Money",
-  momo: "MoMo",
+  momo: "MTN MoMo",
 };
 
 export function isStatus(value: string): value is OrderStatus {
