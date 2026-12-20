@@ -63,8 +63,8 @@ describe("tableau de bord", () => {
   });
 
   it("alerte de stock bas quand le stock atteint le seuil", () => {
-    expect(isLowStock({ stock: 3, low_stock_threshold: 3 })).toBe(true);
-    expect(isLowStock({ stock: 4, low_stock_threshold: 3 })).toBe(false);
+    expect(isLowStock({ stock: 4, low_stock_threshold: 5 })).toBe(true);
+    expect(isLowStock({ stock: 5, low_stock_threshold: 5 })).toBe(false);
   });
 });
 

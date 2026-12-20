@@ -131,7 +131,10 @@ export function SecuritySection({ userId, name, hasLock }: { userId: string; nam
   const save = useMutation({
     mutationFn: () => saveFn({ data: { currentPin: current, newPin: next } }),
     onSuccess: (result) => {
-      if (!result.ok) return wrong();
+      if (!result.ok) {
+        wrong();
+        return;
+      }
       markUnlocked(userId);
       setCurrent("");
       setNext("");
@@ -143,7 +146,10 @@ export function SecuritySection({ userId, name, hasLock }: { userId: string; nam
   const remove = useMutation({
     mutationFn: () => removeFn({ data: { pin: current } }),
     onSuccess: (result) => {
-      if (!result.ok) return wrong();
+      if (!result.ok) {
+        wrong();
+        return;
+      }
       forgetBiometric(userId);
       setBioOn(false);
       setCurrent("");
