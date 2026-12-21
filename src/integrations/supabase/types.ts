@@ -239,6 +239,58 @@ export type Database = {
         }
         Relationships: []
       }
+      relay_parcels: {
+        Row: {
+          amount_due: number
+          commission: number
+          customer_name: string
+          customer_whatsapp: string
+          deposited_at: string
+          description: string
+          id: string
+          payment_method: string | null
+          picked_up_at: string | null
+          pickup_code: string
+          sender_name: string
+          sender_phone: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due?: number
+          commission?: number
+          customer_name: string
+          customer_whatsapp?: string
+          deposited_at?: string
+          description?: string
+          id?: string
+          payment_method?: string | null
+          picked_up_at?: string | null
+          pickup_code: string
+          sender_name: string
+          sender_phone?: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          amount_due?: number
+          commission?: number
+          customer_name?: string
+          customer_whatsapp?: string
+          deposited_at?: string
+          description?: string
+          id?: string
+          payment_method?: string | null
+          picked_up_at?: string | null
+          pickup_code?: string
+          sender_name?: string
+          sender_phone?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       relays: {
         Row: {
           created_at: string
@@ -272,6 +324,7 @@ export type Database = {
       }
       seller_settings: {
         Row: {
+          activity: string
           created_at: string
           dial_code: string
           phone: string
@@ -281,6 +334,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activity?: string
           created_at?: string
           dial_code?: string
           phone?: string
@@ -289,6 +343,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          activity?: string
           created_at?: string
           dial_code?: string
           phone?: string

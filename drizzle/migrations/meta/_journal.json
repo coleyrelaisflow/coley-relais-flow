@@ -29,6 +29,13 @@
       "when": 1797638734446,
       "tag": "0003_store_sales_payments_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797812417069,
+      "tag": "0004_relay_parcels_and_activity",
+      "breakpoints": true
     }
   ]
 }
