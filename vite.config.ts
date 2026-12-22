@@ -15,4 +15,11 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  nitro: {
+    // Pin the publish layout (dist/client + dist/server) outside the sandbox too,
+    // where sandbox auto-detection would otherwise fall back to `.output`.
+    preset: "cloudflare-module",
+    output: { dir: "dist", publicDir: "dist/client", serverDir: "dist/server" },
+    cloudflare: { nodeCompat: true, deployConfig: true },
+  },
 });
