@@ -14,12 +14,20 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // SPA shell: static hosting (preview/publish) serves only files under the
+    // publish dir, so prerender a shell page that boots the app client-side.
+    spa: { enabled: true, prerender: { outputPath: "/index" } },
   },
   nitro: {
-    // Pin the publish layout (dist/client + dist/server) outside the sandbox too,
+    // Pin the publish layout (dist root + dist/server) outside the sandbox too,
     // where sandbox auto-detection would otherwise fall back to `.output`.
     preset: "cloudflare-module",
-    output: { dir: "dist", publicDir: "dist/client", serverDir: "dist/server" },
+    output: { dir: "dist", publicDir: "dist", serverDir: "dist/server" },
     cloudflare: { nodeCompat: true, deployConfig: true },
+  },
+  vite: {
+    // Publish the client build directly at dist/ root (index.html + assets),
+    // where the preview/publish pipeline looks for them.
+    environments: { client: { build: { outDir: "dist" } } },
   },
 });
