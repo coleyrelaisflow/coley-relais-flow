@@ -1,0 +1,392 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coley Relais Flow - Gestion Boutique & Point Relais</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-container {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      position: relative;
+      padding-bottom: 80px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.08);
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-200">
+
+<div class="app-container flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-[#163a70] text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-amber-400 flex items-center justify-center text-[#163a70] font-bold shadow">
+        <i class="fa-solid fa-box-open"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight" id="header-title">Coley Relais Flow • Ventes</h1>
+        <p class="text-[10px] text-blue-200">Gestion Boutique • Point Relais • Cameroun</p>
+      </div>
+    </div>
+    <button onclick="switchTab('abonnement')" class="text-xs bg-blue-800/70 hover:bg-blue-700 px-2.5 py-1 rounded-full border border-blue-400/30 flex items-center gap-1">
+      <i class="fa-solid fa-crown text-amber-400 text-[10px]"></i>
+      <span>Essai: 4j</span>
+    </button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 p-3.5 space-y-4">
+
+    <!-- ==================== ONGLET 1 : VENTES ==================== -->
+    <section id="tab-ventes" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-gray-800">Nouvelle Vente</h2>
+        <span class="text-xs text-gray-500 font-medium" id="today-date">Aujourd'hui</span>
+      </div>
+
+      <!-- Grille d'articles rapides -->
+      <div class="grid grid-cols-2 gap-2.5" id="quick-products-grid">
+        <!-- Injecté par JS -->
+      </div>
+
+      <!-- Bouton ajouter article personnalisé & Total panier -->
+      <div class="bg-white rounded-xl p-3 border border-gray-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-gray-500 font-medium">Total Panier</p>
+          <p class="text-lg font-extrabold text-[#163a70]" id="cart-total">0 FCFA</p>
+        </div>
+        <button onclick="openCustomItemModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-3 py-2 rounded-lg border border-gray-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-plus text-[#163a70]"></i> Article / Montant
+        </button>
+      </div>
+
+      <!-- Sélecteur Mode de Retrait -->
+      <div>
+        <p class="text-xs font-bold text-gray-700 mb-2">Mode de Retrait</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="setRetrait('Boutique')" id="retrait-Boutique" class="retrait-btn bg-[#163a70] text-white py-2 px-1 rounded-lg text-xs font-semibold border border-[#163a70] text-center transition">
+            Boutique
+          </button>
+          <button onclick="setRetrait('Point Relais')" id="retrait-Point Relais" class="retrait-btn bg-white text-gray-700 py-2 px-1 rounded-lg text-[11px] font-semibold border border-gray-200 text-center transition">
+            Point Relais<br><span class="text-[9px] font-normal opacity-75">(Poste Bastos)</span>
+          </button>
+          <button onclick="setRetrait('Livraison')" id="retrait-Livraison" class="retrait-btn bg-white text-gray-700 py-2 px-1 rounded-lg text-[11px] font-semibold border border-gray-200 text-center transition">
+            Livraison<br><span class="text-[9px] font-normal opacity-75">(Douala/Dakar)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Boutons d'encaissement rapide -->
+      <div class="grid grid-cols-4 gap-1.5">
+        <button onclick="processSale('Espèces')" class="bg-[#22a047] hover:bg-green-700 active:scale-95 text-white py-2.5 px-1 rounded-lg text-[11px] font-bold shadow-sm transition">
+          Espèces
+        </button>
+        <button onclick="processSale('Orange Money')" class="bg-[#f97316] hover:bg-orange-600 active:scale-95 text-white py-2.5 px-1 rounded-lg text-[11px] font-bold shadow-sm transition">
+          Orange Money
+        </button>
+        <button onclick="processSale('MTN MoMo')" class="bg-[#eab308] hover:bg-yellow-600 active:scale-95 text-gray-900 py-2.5 px-1 rounded-lg text-[11px] font-bold shadow-sm transition">
+          MTN MoMo
+        </button>
+        <button onclick="processSale('Crédit / Dette')" class="bg-[#dc2626] hover:bg-red-700 active:scale-95 text-white py-2.5 px-1 rounded-lg text-[11px] font-bold shadow-sm transition">
+          Crédit / Dette
+        </button>
+      </div>
+
+      <!-- Historique du jour -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-gray-800">Historique du jour</h3>
+          <span class="text-[11px] text-gray-500" id="history-count">0 ventes</span>
+        </div>
+        <div id="sales-history-list" class="space-y-2">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : STOCKS ==================== -->
+    <section id="tab-stocks" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Gestion des Stocks</h2>
+          <p class="text-xs text-gray-500">Ajustement rapide des quantités disponibles</p>
+        </div>
+      </div>
+      <div id="stocks-list" class="space-y-2.5">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : LIVREURS ==================== -->
+    <section id="tab-livreurs" class="hidden space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-gray-800">Suivi des Livraisons</h2>
+        <p class="text-xs text-gray-500">Commandes en cours & Point Relais</p>
+      </div>
+      <div id="deliveries-list" class="space-y-2.5">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : BILAN ==================== -->
+    <section id="tab-bilan" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Bilan du Jour & Dettes</h2>
+          <p class="text-xs text-gray-500">Résumé de la caisse - FCFA</p>
+        </div>
+        <button onclick="switchTab('abonnement')" class="text-xs bg-[#163a70] text-white px-3 py-1.5 rounded-lg font-semibold shadow-sm">
+          Mon Abonnement
+        </button>
+      </div>
+
+      <!-- 4 cartes colorées 2x2 -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-[#22a047] text-white p-3.5 rounded-xl shadow-sm">
+          <div class="flex items-center gap-1.5 text-xs opacity-90 mb-1">
+            <i class="fa-solid fa-money-bill-wave"></i> Espèces
+          </div>
+          <p class="text-lg font-extrabold" id="bilan-especes">0 FCFA</p>
+        </div>
+        <div class="bg-[#f97316] text-white p-3.5 rounded-xl shadow-sm">
+          <div class="flex items-center gap-1.5 text-xs opacity-90 mb-1">
+            <i class="fa-solid fa-mobile-screen-button"></i> Orange Money
+          </div>
+          <p class="text-lg font-extrabold" id="bilan-om">0 FCFA</p>
+        </div>
+        <div class="bg-[#eab308] text-gray-900 p-3.5 rounded-xl shadow-sm">
+          <div class="flex items-center gap-1.5 text-xs font-semibold opacity-90 mb-1">
+            <i class="fa-solid fa-wallet"></i> MTN MoMo
+          </div>
+          <p class="text-lg font-extrabold" id="bilan-momo">0 FCFA</p>
+        </div>
+        <div class="bg-[#dc2626] text-white p-3.5 rounded-xl shadow-sm">
+          <div class="flex items-center gap-1.5 text-xs opacity-90 mb-1">
+            <i class="fa-solid fa-triangle-exclamation"></i> Dettes Clients
+          </div>
+          <p class="text-lg font-extrabold" id="bilan-dettes">0 FCFA</p>
+        </div>
+      </div>
+
+      <!-- Dettes à recouvrer -->
+      <div>
+        <h3 class="text-sm font-bold text-gray-800 mb-2">Dettes à recouvrer</h3>
+        <div id="debts-list" class="space-y-2.5">
+          <!-- Injecté par JS -->
+        </div>
+      </div>
+
+      <!-- Bénéfice Net Estimé -->
+      <div class="bg-white border border-gray-200 rounded-xl p-3.5 flex items-center justify-between shadow-sm">
+        <span class="text-sm font-bold text-gray-700">Bénéfice Net Estimé :</span>
+        <span class="text-base font-extrabold text-[#22a047]" id="bilan-benefice">+0 FCFA</span>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 5 : ABONNEMENT ==================== -->
+    <section id="tab-abonnement" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Mon Abonnement</h2>
+          <p class="text-xs text-gray-500">Statut du compte</p>
+        </div>
+        <button onclick="switchTab('bilan')" class="text-xs bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-semibold">
+          Voir Bilan
+        </button>
+      </div>
+
+      <!-- Carte statut essai gratuit -->
+      <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-gray-800">
+            <i class="fa-solid fa-triangle-exclamation text-orange-500"></i>
+            <span>Période d'essai gratuit :</span>
+          </div>
+          <span class="text-[11px] font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">Essai Gratuit</span>
+        </div>
+        <p class="text-xs text-gray-600 mb-2 font-medium">4 jours restants sur 7</p>
+        <div class="w-full bg-orange-200 rounded-full h-2">
+          <div class="bg-orange-500 h-2 rounded-full" style="width: 57%"></div>
+        </div>
+      </div>
+
+      <!-- Carte bleue Abonnement 30 jours -->
+      <div class="bg-[#163a70] text-white rounded-2xl p-4 shadow-md text-center space-y-3">
+        <p class="text-xs text-blue-200 font-medium">Abonnement 30 jours • Coley Relais Flow</p>
+        <p class="text-2xl font-extrabold">3 000 FCFA <span class="text-sm font-normal text-blue-200">/ mois</span></p>
+        <button onclick="alert('Redirection vers CamPay Secure (OM / MoMo)...')" class="w-full bg-[#fbbf24] hover:bg-amber-400 text-gray-900 font-bold py-2.5 rounded-xl text-sm shadow transition">
+          Payer maintenant (3 000 FCFA)
+        </button>
+        <div class="flex items-center justify-center gap-2 text-[11px] text-blue-100 pt-1">
+          <i class="fa-solid fa-shield-halved text-green-400"></i>
+          <span>CamPay Secure (OM / MoMo)</span>
+        </div>
+      </div>
+
+      <!-- Encadré Paiement direct Mobile Money -->
+      <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3 shadow-sm">
+        <h3 class="text-xs font-bold text-gray-800">Paiement direct (Mobile Money)</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between bg-orange-50 p-2.5 rounded-lg border border-orange-100">
+            <span class="font-bold text-orange-600">Orange Money</span>
+            <span class="font-mono font-bold text-gray-800">697 97 72 82</span>
+          </div>
+          <div class="flex items-center justify-between bg-yellow-50 p-2.5 rounded-lg border border-yellow-100">
+            <span class="font-bold text-yellow-700">MTN MoMo</span>
+            <span class="font-mono font-bold text-gray-800">679 65 06 71</span>
+          </div>
+        </div>
+        <a href="https://wa.me/237679680671?text=Bonjour%2C%20voici%20la%20preuve%20de%20paiement%20pour%20mon%20abonnement%20Coley%20Relais%20Flow%20(3000%20FCFA)." target="_blank" class="w-full bg-[#22c55e] hover:bg-green-600 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Envoyer la preuve WhatsApp (679 68 06 71)</span>
+        </a>
+        <p class="text-[10px] text-center text-gray-500">
+          Activation automatique via CamPay ou manuelle sous 5 minutes après preuve.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRE DE NAVIGATION BASSE FIXE -->
+  <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-gray-200 flex justify-around items-center py-2 z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <button onclick="switchTab('ventes')" id="nav-ventes" class="nav-btn flex flex-col items-center gap-0.5 text-[#163a70] font-bold">
+      <i class="fa-solid fa-cart-shopping text-lg"></i>
+      <span class="text-[10px]">Ventes</span>
+    </button>
+    <button onclick="switchTab('stocks')" id="nav-stocks" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400">
+      <i class="fa-solid fa-boxes-stacked text-lg"></i>
+      <span class="text-[10px]">Stocks</span>
+    </button>
+    <button onclick="switchTab('livreurs')" id="nav-livreurs" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400">
+      <i class="fa-solid fa-truck-fast text-lg"></i>
+      <span class="text-[10px]">Livreurs</span>
+    </button>
+    <button onclick="switchTab('bilan')" id="nav-bilan" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400">
+      <i class="fa-solid fa-chart-column text-lg"></i>
+      <span class="text-[10px]">Bilan / Abo</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- MODAL CRÉDIT / DETTE -->
+<div id="credit-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl">
+    <h3 class="font-bold text-gray-800 text-base">Enregistrer un Crédit / Dette</h3>
+    <p class="text-xs text-gray-500">Montant : <span id="credit-modal-amount" class="font-bold text-red-600">0 FCFA</span></p>
+    <input type="text" id="credit-client-name" placeholder="Nom du client (ex: M. Paul Kamga)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#163a70]" />
+    <input type="tel" id="credit-client-phone" placeholder="Téléphone WhatsApp (ex: 699001122)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#163a70]" />
+    <div class="flex gap-2 pt-2">
+      <button onclick="closeCreditModal()" class="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg text-xs font-bold">Annuler</button>
+      <button onclick="confirmCreditSale()" class="flex-1 bg-red-600 text-white py-2 rounded-lg text-xs font-bold">Valider Crédit</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ARTICLE PERSONNALISÉ -->
+<div id="custom-item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl">
+    <h3 class="font-bold text-gray-800 text-base">Ajouter un article / montant</h3>
+    <input type="text" id="custom-item-name" placeholder="Nom de l'article (ex: Chaussures)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#163a70]" />
+    <input type="number" id="custom-item-price" placeholder="Montant en FCFA (ex: 12000)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#163a70]" />
+    <div class="flex gap-2 pt-2">
+      <button onclick="closeCustomItemModal()" class="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg text-xs font-bold">Annuler</button>
+      <button onclick="confirmCustomItem()" class="flex-1 bg-[#163a70] text-white py-2 rounded-lg text-xs font-bold">Ajouter au panier</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== DONNÉES INITIALES ====================
+  const products = [
+    { id: 1, name: "Guinness / Bière 65cl", shortName: "Guinness", price: 1100, qty: 0, stock: 24, icon: "fa-wine-bottle", color: "text-amber-800" },
+    { id: 2, name: "Jus TOP 50cl", shortName: "Jus TOP", price: 600, qty: 0, stock: 36, icon: "fa-bottle-water", color: "text-orange-500" },
+    { id: 3, name: "Sac à main Dame", shortName: "Sac à main", price: 15000, qty: 0, stock: 8, icon: "fa-bag-shopping", color: "text-amber-700" },
+    { id: 4, name: "Sandales Cuir", shortName: "Sandales", price: 8500, qty: 0, stock: 12, icon: "fa-shoe-prints", color: "text-yellow-800" }
+  ];
+
+  let customCartItems = [];
+  let selectedRetrait = "Boutique";
+
+  let salesHistory = [
+    { id: 101, label: "Guinness x4", amount: 4400, method: "Espèces", retrait: "Boutique", client: "" },
+    { id: 102, label: "Sac à main", amount: 15000, method: "Orange Money", retrait: "Point Relais", client: "" },
+    { id: 103, label: "Jus TOP x6", amount: 3600, method: "MTN MoMo", retrait: "Boutique", client: "" },
+    { id: 104, label: "Chaussures", amount: 12000, method: "Crédit / Dette", retrait: "Livraison", client: "Mme Amadou" }
+  ];
+
+  let debts = [
+    { id: 1, name: "M. Paul Kamga", phone: "237699112233", amount: 10000, category: "Électroménager", age: "Il y a 3 jours" },
+    { id: 2, name: "Mme Estelle N.", phone: "237677445566", amount: 5000, category: "Alimentation", age: "Il y a 1 jour" }
+  ];
+
+  let deliveries = [
+    { id: 1, client: "M. Jean-Luc", dest: "Douala - Akwa", item: "Sac à main Dame", status: "En route", driver: "Moussa (Moto)" },
+    { id: 2, client: "Mme Clarisse", dest: "Point Relais (Poste Bastos)", item: "Sandales Cuir x2", status: "Prêt au relais", driver: "Relais Bastos" }
+  ];
+
+  // ==================== FORMATAGE ====================
+  function formatFCFA(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+  }
+
+  // ==================== NAVIGATION ====================
+  function switchTab(tabName) {
+    const tabs = ['ventes', 'stocks', 'livreurs', 'bilan', 'abonnement'];
+    tabs.forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+    });
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+    const titles = {
+      ventes: 'Coley Relais Flow • Ventes',
+      stocks: 'Coley Relais Flow • Stocks',
+      livreurs: 'Coley Relais Flow • Livreurs',
+      bilan: 'Bilan du Jour & Dettes',
+      abonnement: 'Mon Abonnement'
+    };
+    document.getElementById('header-title').innerText = titles[tabName];
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.remove('text-[#163a70]', 'font-bold');
+      btn.classList.add('text-gray-400');
+    });
+
+    const navId = tabName === 'abonnement' ? 'nav-bilan' : 'nav-' + tabName;
+    const activeBtn = document.getElementById(navId);
+    if (activeBtn) {
+      activeBtn.classList.remove('text-gray-400');
+      activeBtn.classList.add('text-[#163a70]', 'font-bold');
+    }
+
+    if (tabName === 'bilan') renderBilan();
+    if (tabName === 'stocks') renderStocks();
+    if (tabName === 'livreurs') renderDeliveries();
+  }
+
+  // ==================== ONGLET VENTES ====================
+  function renderProducts() {
+    const grid = document.getElementById('quick-products-grid');
+    grid.innerHTML = products.map(p => `
+      <div class="bg-white rounded-xl p-2.5 border border-gray-200 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start gap-2 mb-2">
+          <div class="w-8 h-8 rou
