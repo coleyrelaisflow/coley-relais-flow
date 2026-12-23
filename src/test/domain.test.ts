@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   amountDue,
+  buildDebtMessage,
   buildMessage,
+  cashTotal,
+  debtTotal,
   deliveryRate,
   formatFcfa,
   isLowStock,
   normalizeWhatsapp,
+  PAYMENT_BADGE_STYLES,
+  PICKUP_LABELS,
+  saleCollected,
   settlementGap,
   summarizeDeliveries,
   whatsappLink,
@@ -99,5 +105,67 @@ describe("messages WhatsApp", () => {
     );
     expect(text).toContain("Relais Akwa");
     expect(text).toContain("20 000 FCFA");
+  });
+});
+
+describe("ventes et dettes", () => {
+  const sale = (over: Partial<Parameters<typeof saleCollected>[0]> = {}) => ({
+    status: "livree",
+    total_amount: 10000,
+    delivery_fee: 0,
+    payment_method: "especes",
+    amount_collected: null,
+    credit_settled: false,
+    ...over,
+  });
+
+  it("la caisse additionne les ventes encaissées du jour", () => {
+    expect(
+      cashTotal([
+        sale({ payment_method: "especes", total_amount: 5000 }),
+        sale({ payment_method: "om", total_amount: 3000, delivery_fee: 500 }),
+        sale({ status: "en_attente", payment_method: "momo" }),
+      ]),
+    ).toBe(8500);
+  });
+
+  it("une vente à crédit ne rentre dans la caisse que si la dette est réglée", () => {
+    expect(saleCollected(sale({ payment_method: "credit", credit_settled: false }))).toBeNull();
+    expect(saleCollected(sale({ payment_method: "credit", credit_settled: true }))).toBe(10000);
+    expect(
+      cashTotal([sale({ payment_method: "credit", credit_settled: true, total_amount: 7500 })]),
+    ).toBe(7500);
+  });
+
+  it("le total des dettes additionne les crédits non réglés seulement", () => {
+    expect(
+      debtTotal([
+        sale({ payment_method: "credit", credit_settled: false, total_amount: 4000 }),
+        sale({ payment_method: "credit", credit_settled: false, total_amount: 2500, delivery_fee: 500 }),
+        sale({ payment_method: "credit", credit_settled: true, total_amount: 9000 }),
+        sale({ payment_method: "especes", total_amount: 12000 }),
+      ]),
+    ).toBe(7000);
+  });
+
+  it("le message de dette rappelle le client, l'article et le montant", () => {
+    const text = buildDebtMessage(
+      { customer_name: "Aïcha", item: "Sac à main", total_amount: 15000, delivery_fee: 0 },
+      "Coley Shop",
+    );
+    expect(text).toContain("Bonjour Aïcha");
+    expect(text).toContain("Sac à main");
+    expect(text).toContain("15 000 FCFA");
+    expect(text).toContain("Coley Shop");
+  });
+
+  it("chaque mode de paiement a son badge : vert, orange, jaune, rouge", () => {
+    expect(PAYMENT_BADGE_STYLES.especes).toContain("bg-success");
+    expect(PAYMENT_BADGE_STYLES.om).toContain("bg-orange-500");
+    expect(PAYMENT_BADGE_STYLES.momo).toContain("bg-highlight");
+    expect(PAYMENT_BADGE_STYLES.credit).toContain("bg-destructive");
+    expect(PICKUP_LABELS.boutique).toBe("Boutique");
+    expect(PICKUP_LABELS.point_relais).toBe("Point Relais");
+    expect(PICKUP_LABELS.livraison).toBe("Livraison");
   });
 });

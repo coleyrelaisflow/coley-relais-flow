@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
-import { ACTIVE_STATUSES } from "@/lib/domain";
+import { ACTIVE_STATUSES, dayRange, localDay } from "@/lib/domain";
 
 export type Order = Tables<"orders">;
 export type Relay = Tables<"relays">;
@@ -216,4 +216,58 @@ export function useSaveSettlement() {
       .upsert(input, { onConflict: "relay_id,day" });
     if (error) throw error;
   });
+}
+
+/** Ventes créées depuis le début de la journée locale donnée. */
+export function useDaySales(day: string) {
+  return useQuery({
+    queryKey: ["orders", "day-sales", day],
+    queryFn: async () => {
+      const { start } = dayRange(day);
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .gte("created_at", start)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Toutes les dettes non réglées (ventes à crédit en attente de paiement). */
+export function useDebts() {
+  return useQuery({
+    queryKey: ["orders", "debts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("payment_method", "credit")
+        .eq("credit_settled", false)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Marque une dette comme réglée : l'argent est entré dans la caisse. */
+export function useSettleDebt() {
+  return useWrite(async (id: string) => {
+    const { error } = await supabase
+      .from("orders")
+      .update({ credit_settled: true, amount_collected: null })
+      .eq("id", id);
+    if (error) throw error;
+  });
+}
+
+/** Jour local courant, partagé entre les écrans. */
+export function today(): string {
+  return localDay(new Date());
 }

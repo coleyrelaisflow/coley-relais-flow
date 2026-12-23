@@ -36,12 +36,21 @@ export const ACTIVE_STATUSES: readonly OrderStatus[] = [
   "reportee",
 ];
 
-export const PAYMENT_METHODS = ["especes", "om", "momo"] as const;
+export const PAYMENT_METHODS = ["especes", "om", "momo", "credit"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   especes: "Espèces",
   om: "Orange Money",
   momo: "MTN MoMo",
+  credit: "Crédit / Dette",
+};
+
+/** Couleurs des badges de l'historique des ventes : Vert, Orange, Jaune, Rouge. */
+export const PAYMENT_BADGE_STYLES: Record<PaymentMethod, string> = {
+  especes: "bg-success/15 text-success",
+  om: "bg-orange-500/15 text-orange-600",
+  momo: "bg-highlight/40 text-highlight-foreground",
+  credit: "bg-destructive/15 text-destructive",
 };
 
 export function isStatus(value: string): value is OrderStatus {
@@ -49,6 +58,18 @@ export function isStatus(value: string): value is OrderStatus {
 }
 export function isPaymentMethod(value: string): value is PaymentMethod {
   return (PAYMENT_METHODS as readonly string[]).includes(value);
+}
+
+export const PICKUP_METHODS = ["boutique", "point_relais", "livraison"] as const;
+export type PickupMethod = (typeof PICKUP_METHODS)[number];
+export const PICKUP_LABELS: Record<PickupMethod, string> = {
+  boutique: "Boutique",
+  point_relais: "Point Relais",
+  livraison: "Livraison",
+};
+
+export function isPickupMethod(value: string): value is PickupMethod {
+  return (PICKUP_METHODS as readonly string[]).includes(value);
 }
 
 export function formatFcfa(amount: number): string {
@@ -102,6 +123,16 @@ interface MessageOrder extends Amounts {
   customer_name: string;
   item: string;
   zone: string;
+}
+
+/** Message WhatsApp qui rappelle à un client qu'il doit payer sa dette. */
+export function buildDebtMessage(
+  debt: { customer_name: string; item: string; total_amount: number; delivery_fee: number },
+  shopName: string,
+): string {
+  const due = formatFcfa(debt.total_amount + debt.delivery_fee);
+  const signature = shopName.trim() === "" ? "" : `\n— ${shopName.trim()}`;
+  return `Bonjour ${debt.customer_name.trim()},\nPetit rappel : votre achat (${debt.item.trim()}) est toujours à régler.\nMontant dû : ${due}\nMerci de régler dès que possible. ${signature}`;
 }
 
 export function buildMessage(
@@ -206,6 +237,32 @@ export function splitReceipts(orders: readonly (DeliveredOrder & { sale_type: st
   const magasin = summarizeDeliveries(orders.filter((o) => o.sale_type === "magasin")).collected;
   const livraison = summarizeDeliveries(orders.filter((o) => o.sale_type !== "magasin")).collected;
   return { magasin, livraison, total: magasin + livraison };
+}
+
+export interface SaleLike extends Amounts {
+  status: string;
+  payment_method: string | null;
+  amount_collected: number | null;
+  credit_settled: boolean;
+}
+
+/** Recette d'une vente encaissée : la dette à crédit ne rentre dans la caisse que réglée. */
+export function saleCollected(sale: SaleLike): number | null {
+  if (sale.payment_method === "credit") return sale.credit_settled ? amountDue(sale) : null;
+  if (sale.status !== "livree") return null;
+  return sale.amount_collected ?? amountDue(sale);
+}
+
+/** La caisse du jour : somme des ventes du jour encaissées (dettes réglées incluses). */
+export function cashTotal(sales: readonly SaleLike[]): number {
+  return sales.reduce((sum, sale) => sum + (saleCollected(sale) ?? 0), 0);
+}
+
+/** Ventes à crédit non réglées, donc de l'argent qui reste dehors. */
+export function debtTotal(sales: readonly SaleLike[]): number {
+  return sales
+    .filter((sale) => sale.payment_method === "credit" && !sale.credit_settled)
+    .reduce((sum, sale) => sum + amountDue(sale), 0);
 }
 
 /** Alerte de stock faible : il reste moins d'unités que le seuil. */
