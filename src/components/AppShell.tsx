@@ -21,7 +21,15 @@ import { SubscribePanel } from "@/components/Subscribe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { lovable } from "@/integrations/lovable-client";
+import { supabase } from "@/integrations/supabase/client";
 import { useSaveSettings, useSettings } from "@/lib/data";
+import {
+  endLocalSession,
+  getLocalSession,
+  signInLocal,
+  signUpLocal,
+  startDemoSession,
+} from "@/lib/local-auth";
 import { renewalReminder } from "@/lib/subscription";
 import { getMySubscription } from "@/lib/subscription.functions";
 
@@ -48,9 +56,18 @@ export function useSubscription(): Subscription {
 }
 
 function signOut() {
-  void lovable.auth.signOut({ callbackURL: "/" }).then((result) => {
-    if (result?.error) toast.error("La déconnexion n'a pas abouti.");
-  });
+  endLocalSession();
+  void supabase.auth
+    .signOut()
+    .catch(() => undefined)
+    .then(() => {
+      queryClientLocalClear();
+      window.location.href = "/";
+    });
+}
+
+function queryClientLocalClear() {
+  window.dispatchEvent(new Event("crf-auth-changed"));
 }
 
 function Splash() {
@@ -67,15 +84,8 @@ export interface AuthError {
 }
 
 function SignInScreen({ authError }: { authError: AuthError | null }) {
-  const router = useRouter();
-  const options = { callbackURL: "/", errorCallbackURL: "/", locale: "fr" };
-  const done = (result: { error?: unknown } | null | undefined) => {
-    if (result?.error) {
-      toast.error("La connexion n'a pas abouti. Réessayez.");
-      return;
-    }
-    void router.invalidate();
-  };
+  const [panel, setPanel] = useState<"buttons" | "signup" | "signin">("buttons");
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-between px-5 pb-8 pt-12">
       <div>
@@ -84,28 +94,12 @@ function SignInScreen({ authError }: { authError: AuthError | null }) {
           COLEY RELAIS FLOW
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Vos commandes, vos livraisons et votre argent, suivis depuis votre téléphone.
+          Vos ventes, votre stock et votre argent, suivis depuis votre téléphone.
         </p>
-        <ul className="mt-8 space-y-4">
-          {[
-            { icon: ClipboardList, text: "Une commande enregistrée en moins de 30 secondes" },
-            { icon: MessageCircle, text: "Un message WhatsApp prêt à envoyer en 1 clic" },
-            { icon: Wallet, text: "Les comptes du jour par livreur et point relais, en FCFA" },
-          ].map(({ icon: Icon, text }) => (
-            <li key={text} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                <Icon className="size-5" />
-              </span>
-              <span className="font-medium">{text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="mt-10 space-y-3">
         {authError ? (
           <div
             role="alert"
-            className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
           >
             {authError.code === "access_denied"
               ? "Ce compte n'a pas accès à l'application."
@@ -113,31 +107,224 @@ function SignInScreen({ authError }: { authError: AuthError | null }) {
             {authError.description ? ` ${authError.description}` : ""} Réessayez ci-dessous.
           </div>
         ) : null}
-        <Button
-          size="touch"
-          variant="highlight"
-          className="h-auto min-h-14 w-full whitespace-normal py-3"
-          onClick={() => {
-            void lovable.auth.signUp(options).then(done);
-          }}
-        >
-          Démarrer mon essai gratuit de 7 jours
-        </Button>
-        <Button
-          size="touch"
-          variant="outline"
-          className="w-full"
-          onClick={() => {
-            void lovable.auth.signIn(options).then(done);
-          }}
-        >
-          Se connecter
-        </Button>
-        <p className="text-center text-sm text-muted-foreground">
-          Créez votre compte avec votre e-mail et un mot de passe, ou avec Google.
-        </p>
+      </div>
+      <div className="mt-10 space-y-3">
+        {panel === "buttons" ? (
+          <>
+            <Button
+              size="touch"
+              variant="highlight"
+              className="h-auto min-h-14 w-full whitespace-normal py-3"
+              onClick={() => setPanel("signup")}
+            >
+              Créer un compte (E-mail ou Téléphone)
+            </Button>
+            <Button size="touch" variant="outline" className="w-full" onClick={() => setPanel("signin")}>
+              Se connecter
+            </Button>
+            <Button
+              size="touch"
+              variant="secondary"
+              className="w-full"
+              onClick={() => {
+                startDemoSession();
+                window.location.href = "/";
+              }}
+            >
+              Mode Démo
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              Le Mode Démo ouvre l'application avec des données d'exemple, sans compte.
+            </p>
+          </>
+        ) : panel === "signup" ? (
+          <SignUpForm onBack={() => setPanel("buttons")} />
+        ) : (
+          <SignInForm onBack={() => setPanel("buttons")} />
+        )}
       </div>
     </main>
+  );
+}
+
+/** Message d'erreur réel de Supabase Auth, traduit quand Supabase le nomme en clair. */
+function authErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message !== "") {
+    const message = error.message;
+    if (/invalid login credentials/i.test(message)) return "E-mail/téléphone ou mot de passe incorrect.";
+    if (/already registered|already exists/i.test(message))
+      return "Un compte existe déjà avec cet identifiant. Connectez-vous.";
+    if (/email not confirmed/i.test(message))
+      return "Ce compte attend une confirmation d'e-mail. Utilisez le Mode Démo ou recréez le compte.";
+    if (/password/i.test(message) && /short|weak|at least/i.test(message))
+      return "Le mot de passe est trop court ou trop faible (6 caractères minimum).";
+    if (/rate limit/i.test(message)) return "Trop d'essais. Attendez un instant avant de réessayer.";
+    if (/failed to fetch|network|load failed/i.test(message))
+      return "Connexion au serveur impossible. Vérifiez votre internet.";
+    return message;
+  }
+  return "L'authentification n'a pas abouti. Réessayez.";
+}
+
+function SignUpForm({ onBack }: { onBack: () => void }) {
+  const [shop, setShop] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setPending(true);
+    try {
+      const isEmail = identifier.includes("@");
+      const { data, error: supabaseError } = await supabase.auth.signUp({
+        email: isEmail ? identifier.trim() : undefined,
+        phone: isEmail ? undefined : identifier.trim(),
+        password,
+        options: { data: { name: shop.trim() } },
+      });
+      if (supabaseError !== null) throw supabaseError;
+      if (data.user !== null && data.session === null) {
+        toast.success(
+          "Compte créé. Confirmez votre e-mail ou utilisez le Mode Démo en attendant.",
+        );
+        onBack();
+        return;
+      }
+      toast.success("Compte créé. Bienvenue !");
+      window.location.href = "/";
+    } catch (supabaseError) {
+      const fallback = signUpLocal(shop, identifier, password);
+      if (fallback.ok) {
+        toast.success("Compte créé sur ce téléphone (mode hors ligne).");
+        window.location.href = "/";
+        return;
+      }
+      setError(authErrorMessage(supabaseError));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4" aria-label="Créer un compte">
+      <Field label="Nom de votre boutique" htmlFor="su-shop">
+        <Input
+          id="su-shop"
+          className={fieldClass}
+          value={shop}
+          onChange={(e) => setShop(e.target.value)}
+          autoComplete="off"
+          required
+        />
+      </Field>
+      <Field label="E-mail ou téléphone (+237)" htmlFor="su-id" hint="Ex. chezpaul@mail.com ou 677123456">
+        <Input
+          id="su-id"
+          className={fieldClass}
+          inputMode="email"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          autoComplete="off"
+          required
+        />
+      </Field>
+      <Field label="Mot de passe" htmlFor="su-pass" hint="6 caractères minimum">
+        <Input
+          id="su-pass"
+          className={fieldClass}
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          required
+        />
+      </Field>
+      {error ? (
+        <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" size="touch" variant="highlight" className="w-full" disabled={pending}>
+        {pending ? "Création…" : "Créer mon compte"}
+      </Button>
+      <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
+        Retour
+      </Button>
+    </form>
+  );
+}
+
+function SignInForm({ onBack }: { onBack: () => void }) {
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setPending(true);
+    try {
+      const isEmail = identifier.includes("@");
+      const { error: supabaseError } = await supabase.auth.signInWithPassword({
+        email: isEmail ? identifier.trim() : undefined,
+        phone: isEmail ? undefined : identifier.trim(),
+        password,
+      });
+      if (supabaseError !== null) throw supabaseError;
+      window.location.href = "/";
+    } catch (supabaseError) {
+      const fallback = signInLocal(identifier, password);
+      if (fallback.ok) {
+        toast.success("Connecté sur ce téléphone (mode hors ligne).");
+        window.location.href = "/";
+        return;
+      }
+      setError(authErrorMessage(supabaseError));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4" aria-label="Se connecter">
+      <Field label="E-mail ou téléphone (+237)" htmlFor="si-id">
+        <Input
+          id="si-id"
+          className={fieldClass}
+          inputMode="email"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          autoComplete="off"
+          required
+        />
+      </Field>
+      <Field label="Mot de passe" htmlFor="si-pass">
+        <Input
+          id="si-pass"
+          className={fieldClass}
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          required
+        />
+      </Field>
+      {error ? (
+        <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" size="touch" className="w-full" disabled={pending}>
+        {pending ? "Connexion…" : "Se connecter"}
+      </Button>
+      <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
+        Retour
+      </Button>
+    </form>
   );
 }
 
@@ -236,11 +423,20 @@ export function AppShell({
   authError?: AuthError | null;
   children: ReactNode;
 }) {
-  const { data: session, isPending } = lovable.auth.useSession();
+  const lovableSession = lovable.auth.useSession();
   const queryClient = useQueryClient();
   const [mounted, setMounted] = useState(false);
+  const [localTick, setLocalTick] = useState(0);
   useEffect(() => setMounted(true), []);
-  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    const refresh = () => setLocalTick((t) => t + 1);
+    window.addEventListener("crf-auth-changed", refresh);
+    return () => window.removeEventListener("crf-auth-changed", refresh);
+  }, []);
+  const localUser = localTick >= 0 ? getLocalSession() : null;
+  const session = localUser !== null ? null : lovableSession.data;
+  const isPending = localUser === null && lovableSession.isPending;
+  const userId = localUser !== null ? localUser.id : (session?.user.id ?? null);
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
   useEffect(() => {
     setUnlocked(userId === null ? null : isUnlocked(userId));
@@ -255,17 +451,19 @@ export function AppShell({
     enabled: userId !== null,
   });
 
-  if (!session) {
+  if (!session && localUser === null) {
     if (isPending) {
       return <Splash />;
     }
     return <SignInScreen authError={authError} />;
   }
 
-  const user: CurrentUser = {
-    id: session.user.id,
-    name: session.user.name ?? session.user.email ?? "Mon compte",
-  };
+  const user: CurrentUser = localUser !== null
+    ? { id: localUser.id, name: localUser.name }
+    : {
+        id: session!.user.id,
+        name: session!.user.name ?? session!.user.email ?? "Mon compte",
+      };
   const [first, second, third, fourth] = TABS;
 
   if (subscription.isPending) return <Splash />;
