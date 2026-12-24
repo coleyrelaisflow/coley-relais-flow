@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coley Relais Flow — Registre Boutique & Point Relais</title>
+  <style>
+    :root {
+      --navy: #163284;
+      --navy-dark: #0f2361;
+      --gold: #F7A81B;
+      --gold-dark: #d98e0b;
+      --bg: #F3F4F6;
+      --white: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #16A34A;
+      --success-bg: #F0FDF4;
+      --wa-green: #25D366;
+      --orange: #FF7900;
+      --mtn: #FFCC00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #e5e7eb;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: #dbeafe;
+      display: block;
+      max-width: 165px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-caisse {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-logout-mini {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Reminder Banner */
+    .trial-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      border-bottom: 1px solid #FDE68A;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trial-banner button {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 86px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--navy);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.08s ease, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .btn-wa {
+      background: var(--wa-green);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      width: auto;
+    }
+
+    /* Pills / Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 20px;
+      border: 1.5px solid #D1D5DB;
+      background: #F9FAFB;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .chip.active-gold {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border-color: var(--gold-dark);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 9px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn.active {
+      color: var(--navy);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .nav-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 22%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    /* Lists & Items */
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #FAFAFA;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-item.low-stock {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .badge-navy { background: #DBEAFE; color: var(--navy); }
+    .badge-gold { background: #FEF3C7; color: #92400E; }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+    .badge-orange { background: #FFEDD5; color: #9A3412; }
+
+    .alert-box {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: #991B1B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Subtabs */
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #E5E7EB;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4B5563;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box.navy {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    /* Auth & Blocked Screens */
+    .auth-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px 16px;
+      background: linear-gradient(180deg, var(--navy) 0%, #1e40af 42%, var(--bg) 42.1%);
+    }
+
+    .auth-header {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .auth-header h1 {
+      margin: 8px 0 3px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .auth-header p {
+      margin: 0;
+      font-size: 13px;
+      color: #DBEAFE;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--navy);
+    }
+
+    .close-btn {
+      background: #F3F4F6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Payment Numbers */
+    .pay-box {
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .pay-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .code-pill {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: var(--navy);
+      color: var(--gold);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); font-size: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mb-0 { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen" class="auth-screen">
+      <div class="auth-header">
+        <div class="logo-wrap" onclick="handleLogoTap()" title="Coley Relais Flow">
+          <img src="logo.png" alt="CRF" style="width:74px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.28);" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+          <svg style="display:none;width:74px;height:74px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.28);" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="200" height="200" rx="42" fill="#163284"/>
+            <!-- Speed lines -->
+            <rect x="26" y="72" width="22" height="5" rx="2.5" fill="#FFFFFF"/>
+            <rect x="18" y="88" width="32" height="5" rx="2.5" fill="#FFFFFF"/>
+            <rect x="34" y="103" width="16" height="5" rx="2.5" fill="#FFFFFF"/>
+            <!-- Isometric Box -->
+            <polygon points="100,38 148,62 100,86 52,62" fill="#FFFFFF"/>
+            <polygon points="52,62 100,86 100,136 52,112" fill="#FFFFFF"/>
+            <polygon points="100,86 148,62 148,112 100,136" fill="#F7A81B"/>
+            <!-- Tape on box -->
+            <polygon points="73,51 87,44 128,65 114,72" fill="#F7A81B"/>
+            <polygon points="73,73 87,80 87,101 80,96 73,101" fill="#F7A81B"/>
+            <!-- Orbit ring -->
+            <path d="M 48 104 C 34 122, 62 138, 102 128 C 145 117, 166 96, 152 78" fill="none" stroke="#F7A81B" stroke-width="7" stroke-linecap="round"/>
+            <!-- Checkmark swoosh -->
+            <path d="M 65 98 L 94 134 L 166 56 L 100 116 Z" fill="#F7A81B" stroke="#163284" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Gold CFA Coin -->
+            <circle cx="136" cy="112" r="22" fill="#FBBF24" stroke="#F7A81B" stroke-width="3"/>
+            <circle cx="136" cy="112" r="17" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+            <text x="136" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#D97706">₣</text>
+            <!-- CRF Text -->
+            <text x="100" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#FFFFFF" letter-spacing="1.5">CRF</text>
+          </svg>
+        </div>
+        <h1>Coley Relais Flow</h1>
+        <p>Registre Boutique & Point Relais Cameroun</p>
+      </div>
+
+      <div class="card">
+        <div class="subtabs">
+          <button type="button" id="tabLoginBtn" class="subtab-btn active" onclick="switchAuthMode('login')">Connexion</button>
+          <button type="button" id="tabRegisterBtn" class="subtab-btn" onclick="switchAuthMode('register')">Créer un compte</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <label>Téléphone (+237) ou Email</label>
+          <input type="text" id="loginIdentifier" placeholder="Ex: 699001122 ou boutique@mail.cm" required />
+          <label>Mot de passe</label>
+          <input type="password" id="loginPassword" placeholder="Votre mot de passe" required />
+          <button type="submit" class="btn btn-primary">Se connecter</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+          <label>Nom de la Boutique / Point Relais</label>
+          <input type="text" id="regShopName" placeholder="Ex: Boutique Étoile Akwa" required />
+          <label>Téléphone (+237) ou Email</label>
+          <input type="text" id="regIdentifier" placeholder="Ex: +237 699 00 11 22" required />
+          <label>Mot de passe</label>
+          <input type="password" id="regPassword" placeholder="Minimum 4 caractères" minlength="4" required />
+          <div class="pay-box" style="background:#EFF6FF;border-color:#93C5FD;color:#1E3A8A;margin-bottom:10px;">
+            🎁 <strong>7 jours d'essai gratuit</strong> inclus dès l'inscription ! Ensuite 3 000 FCFA / 30 jours.
+          </div>
+          <button type="submit" class="btn btn-gold">Créer mon compte (7j gratuits)</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="mainApp" class="hidden" style="display:flex;flex-direction:column;flex:1;">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand-area" onclick="handleLogoTap()" title="Coley Relais Flow">
+          <div class="logo-wrap">
+            <img src="logo.png" alt="CRF" style="width:45px;border-radius:10px" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
+            <svg style="display:none;width:45px;height:45px;border-radius:10px;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="200" rx="42" fill="#163284" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+              <rect x="26" y="72" width="22" height="5" rx="2.5" fill="#FFFFFF"/>
+              <rect x="18" y="88" width="32" height="5" rx="2.5" fill="#FFFFFF"/>
+              <rect x="34" y="103" width="16" height="5" rx="2.5" fill="#FFFFFF"/>
+              <polygon points="100,38 148,62 100,86 52,62" fill="#FFFFFF"/>
+              <polygon points="52,62 100,86 100,136 52,112" fill="#FFFFFF"/>
+              <polygon points="100,86 148,62 148,112 100,136" fill="#F7A81B"/>
+              <polygon points="73,51 87,44 128,65 114,72" fill="#F7A81B"/>
+              <polygon points="73,73 87,80 87,101 80,96 73,101" fill="#F7A81B"/>
+              <path d="M 48 104 C 34 122, 62 138, 102 128 C 145 117, 166 96, 152 78" fill="none" stroke="#F7A81B" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 65 98 L 94 134 L 166 56 L 100 116 Z" fill="#F7A81B"/>
+              <circle cx="136" cy="112" r="22" fill="#FBBF24" stroke="#F7A81B" stroke-width="3"/>
+              <circle cx="136" cy="112" r="17" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
+              <text x="136" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#D97706">₣</text>
+              <text x="100" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#FFFFFF" letter-spacing="1.5">CRF</text>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Coley Relais Flow</h1>
+            <span id="headerShopName">Ma Boutique</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-caisse" onclick="openCaisseModal()">💰 Caisse / Abo</button>
+          <button type="button" class="btn-logout-mini" onclick="logout()" title="Déconnexion">⏻</button>
+        </div>
+      </header>
+
+      <!-- Trial / Expiry Reminder Banner (<= 5 days) -->
+      <div id="trialBanner" class="trial-banner hidden">
+        <span id="trialBannerText">⏳ Il vous reste 5 jours d'essai.</span>
+        <button type="button" onclick="openCaisseModal(true)">Renouveler</button>
+      </div>
+
+      <!-- BLOCKED SCREEN (Expired or Suspended) -->
+      <main id="blockedView" class="main-content hidden">
+        <div class="card" style="border:2px solid var(--danger);text-align:center;">
+          <div style="font-size:42px;margin-bottom:6px;">🔒</div>
+          <h2 id="blockedTitle" style="color:var(--danger);margin:0 0 6px;">Abonnement expiré</h2>
+          <p id="blockedDesc" class="text-muted" style="font-size:13px;margin-bottom:14px;">
+            Votre période d'accès est terminée. Activez un abonnement de 30 jours pour continuer à utiliser votre registre.
+          </p>
+          <div id="blockedPaymentBox"></div>
+        </div>
+      </main>
+
+      <!-- ACTIVE WORKSPACE -->
+      <main id="workspaceView" class="main-content">
+        <!-- TAB 1: VENTE -->
+        <section id="tab-vente">
+          <div class="stats-grid">
+            <div class="stat-box navy">
+              <div class="stat-label">Recettes du jour</div>
+              <div class="stat-value" id="saleTodayTotal">0 FCFA</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Ventes aujourd'hui</div>
+              <div class="stat-value" id="saleTodayCount" style="color:var(--navy);">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🛒 Nouvelle Vente / Encaissement</h3>
+            <form onsubmit="addSale(event)">
+              <label>Catégorie</label>
+              <div class="chip-group" id="saleCatChips">
+                <button type="button" class="chip active" onclick="selectSaleCat('Boissons', this)">🥤 Boissons</button>
+                <button type="button" class="chip" onclick="selectSaleCat('Électroménager', this)">🔌 Électroménager</button>
+                <button type="button" class="chip" onclick="selectSaleCat('Sacs', this)">👜 Sacs</button>
+                <button type="button" class="chip" onclick="selectSaleCat('Chaussures', this)">👟 Chaussures</button>
+                <button type="button" class="chip" onclick="selectSaleCat('Autres', this)">📦 Autres / Prix libre</button>
+              </div>
+
+              <label>Article du stock (optionnel) ou saisie libre</label>
+              <select id="saleStockSelect" onchange="onSelectStockForSale()">
+                <option value="">-- Prix libre / Saisie manuelle --</option>
+              </select>
+
+              <label>Désignation</label>
+              <input type="text" id="saleLabel" placeholder="Ex: Casier jus, Sac à dos, Frais colis..." required />
+
+              <div class="row-2">
+                <div>
+                  <label>Montant unitaire (FCFA)</label>
+                  <input type="number" id="salePrice" min="1" placeholder="Ex: 2500" required />
+                </div>
+                <div>
+                  <label>Quantité</label>
+                  <input type="number" id="saleQty" min="1" value="1" required />
+                </div>
+              </div>
+
+              <label>Service</label>
+              <div class="chip-group" id="saleChannelChips">
+                <button type="button" class="chip active-gold" onclick="selectSaleChannel('Boutique', this)">🏪 Boutique</button>
+                <button type="button" class="chip" onclick="selectSaleChannel('Point Relais', this)">📦 Point Relais</button>
+              </div>
+
+              <label>Mode de paiement</label>
+              <div class="chip-group" id="salePayChips">
+                <button type="button" class="chip active" onclick="selectSalePayment('Espèces', this)">💵 Espèces</button>
+                <button type="button" class="chip" onclick="selectSalePayment('Orange', this)">🟠 Orange</button>
+                <button type="button" class="chip" onclick="selectSalePayment('MTN', this)">🟡 MTN</button>
+              </div>
+
+              <button type="submit" class="btn btn-gold">✅ Enregistrer la vente</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">📋 Dernières ventes</h3>
+            <div id="salesList"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: STOCK -->
+        <section id="tab-stock" class="hidden">
+          <div id="lowStockAlert" class="alert-box hidden">
+            <span>🚨</span>
+            <span id="lowStockAlertText">Attention : certains produits sont en stock bas !</span>
+          </div>
+
+          <div class="subtabs">
+            <button type="button" id="stockSubProdBtn" class="subtab-btn active" onclick="switchStockSubtab('products')">📦 Produits</button>
+            <button type="button" id="stockSubSupBtn" class="subtab-btn" onclick="switchStockSubtab('suppliers')">🚚 Fournisseurs</button>
+          </div>
+
+          <!-- Products Subtab -->
+          <div id="stockProductsPane">
+            <div class="card">
+              <h3 class="card-title">➕ Ajouter un produit au stock</h3>
+              <form onsubmit="addStockItem(event)">
+                <div class="row-2">
+                  <div>
+                    <label>Nom du produit</label>
+                    <input type="text" id="prodName" placeholder="Ex: Eau Tangui 1.5L" required />
+                  </div>
+                  <div>
+                    <label>Catégorie</label>
+                    <select id="prodCategory">
+                      <option value="Boissons">Boissons</option>
+                      <option value="Électroménager">Électroménager</option>
+                      <option value="Sacs">Sacs</option>
+                      <option value="Chaussures">Chaussures</option>
+                      <option value="Autres">Autres</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row-3">
+                  <div>
+                    <label>Qté actuelle</label>
+                    <input type="number" id="prodQty" min="0" value="10" required />
+                  </div>
+                  <div>
+                    <label>Seuil alerte</label>
+                    <input type="number" id="prodMinQty" min="0" value="3" required />
+                  </div>
+                  <div>
+                    <label>Prix (FCFA)</label>
+                    <input type="number" id="prodPrice" min="0" placeholder="500" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer le produit</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">📊 État du Stock</h3>
+              <div id="stockList"></div>
+            </div>
+          </div>
+
+          <!-- Suppliers Subtab -->
+          <div id="stockSuppliersPane" class="hidden">
+            <div class="card">
+              <h3 class="card-title">➕ Ajouter un fournisseur</h3>
+              <form onsubmit="addSupplier(event)">
+                <label>Nom du fournisseur</label>
+                <input type="text" id="supName" placeholder="Ex: Dépôt Brasseries Akwa" required />
+                <div class="row-2">
+                  <div>
+                    <label>Spécialité</label>
+                    <input type="text" id="supCat" placeholder="Ex: Boissons" required />
+                  </div>
+                  <div>
+                    <label>Téléphone (+237)</label>
+                    <input type="tel" id="supPhone" placeholder="690001122" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Ajouter le fournisseur</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">📞 Mes Fournisseurs</h3>
+              <div id="suppliersList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LIVRAISON -->
+        <section id="tab-livraison" class="hidden">
+          <div class="subtabs">
+            <button type="button" id="delSubParcelsBtn" class="subtab-btn active" onclick="switchDeliverySubtab('parcels')">📦 Colis & Codes</button>
+            <button type="button" id="delSubDriversBtn" class="subtab-btn" onclick="switchDeliverySubtab('drivers')">🛵 Livreurs</button>
+          </div>
+
+          <!-- Parcels Subtab -->
+          <div id="delParcelsPane">
+            <div class="card">
+              <h3 class="card-title">📦 Nouveau Colis à Livrer</h3>
+              <form onsubmit="addDelivery(event)">
+                <div class="row-2">
+                  <div>
+                    <label>Nom du client</label>
+                    <input type="text" id="delClient" placeholder="Ex: Mme Ngo" required />
+                  </div>
+                  <div>
+                    <label>Tél. client</label>
+                    <input type="tel" id="delPhone" placeholder="677112233" required />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div>
+                    <label>Quartier</label>
+                    <select id="delQuarterSelect" onchange="toggleCustomQuarter()">
+                      <option value="Akwa (Douala)">Akwa (Douala)</option>
+                      <option value="Bonapriso (Douala)">Bonapriso (Douala)</option>
+                      <option value="Bonamoussadi (Douala)">Bonamoussadi (Douala)</option>
+                      <option value="Makepe (Douala)">Makepe (Douala)</option>
+                      <option value="Deido (Douala)">Deido (Douala)</option>
+                      <option value="Ndokotti (Douala)">Ndokotti (Douala)</option>
+                      <option value="Bastos (Yaoundé)">Bastos (Yaoundé)</option>
+                      <option value="Mvog-Mbi (Yaoundé)">Mvog-Mbi (Yaoundé)</option>
+                      <option value="Biyem-Assi (Yaoundé)">Biyem-Assi (Yaoundé)</option>
+                      <option value="Autre">Autre quartier...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Frais livraison (FCFA)</label>
+                    <input type="number" id="delFee" min="0" value="1000" required />
+                  </div>
+                </div>
+                <div id="customQuarterWrap" class="hidden">
+                  <label>Préciser le quartier</label>
+                  <input type="text" id="delCustomQuarter" placeholder="Nom du quartier" />
+                </div>
+                <div class="row-2">
+                  <div>
+                    <label>Description colis</label>
+                    <input type="text" id="delDesc" placeholder="Ex: Sac + Chaussures" required />
+                  </div>
+                  <div>
+                    <label>Livreur assigné</label>
+                    <select id="delDriverSelect"></select>
+                  </div>
+                </div>
+                <div class="pay-box" style="margin-bottom:10px;">
+                  🔐 Un <strong>code secret à 4 chiffres</strong> sera généré automatiquement pour sécuriser la remise au client.
+                </div>
+                <button type="submit" class="btn btn-gold">Créer le colis & Générer Code</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">🚚 Suivi des Colis</h3>
+              <div id="deliveriesList"></div>
+            </div>
+          </div>
+
+          <!-- Drivers Subtab -->
+          <div id="delDriversPane" class="hidden">
+            <div class="card">
+              <h3 class="card-title">➕ Ajouter un livreur</h3>
+              <form onsubmit="addDriver(event)">
+                <label>Nom du livreur</label>
+                <input type="text" id="drvName" placeholder="Ex: Moussa Moto" required />
+                <div class="row-2">
+                  <div>
+                    <label>Téléphone (+237)</label>
+                    <input type="tel" id="drvPhone" placeholder="695123456" required />
+                  </div>
+                  <div>
+                    <label>Quartiers couverts</label>
+                    <input type="text" id="drvZone" placeholder="Ex: Akwa, Deido, Makepe" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer le livreur</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">🛵 Livreurs partenaires</h3>
+              <div id="driversList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM FIXED NAVIGATION (3 TABS) -->
+      <nav id="bottomNav" class="bottom-nav">
+        <button type="button" class="nav-btn active" onclick="switchMainTab('vente', this)">
+          <span class="nav-icon">🛒</span>
+          <span>Vente</span>
+        </button>
+        <button type="button" class="nav-btn" onclick="switchMainTab('stock', this)">
+          <span class="nav-icon">📦</span>
+          <span>Stock</span>
+          <span id="navStockBadge" class="nav-badge hidden">!</span>
+        </button>
+        <button type="button" class="nav-btn" onclick="switchMainTab('livraison', this)">
+          <span class="nav-icon">🛵</span>
+          <span>Livraison</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- MODAL: CAISSE / ABONNEMENT -->
+    <div id="caisseModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>💰 Caisse & Abonnement</h2>
+          <button type="button" class="close-btn" onclick="closeModal('caisseModal')">×</button>
+        </div>
+
+        <h4 style="margin:0 0 8px;color:var(--navy);">📊 Bilan des Recettes</h4>
+        <div class="stats-grid">
+          <div class="stat-box navy">
+            <div class="stat-label">Aujourd'hui</div>
+            <div class="stat-value" id="caisseDayTotal">0 FCFA</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cette semaine (7j)</div>
+            <div class="stat-value" id="caisseWeekTotal" style="color:var(--navy);">0 FCFA</div>
+          </div>
+        </div>
+
+        <div id="caisseBreakdown" class="pay-box"></div>
+
+        <button type="button" class="btn btn-wa" style="margin-bottom:16px;" onclick="shareCaisseWhatsApp()">
+          📤 Partager bilan sur WhatsApp
+        </button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+
+        <h4 style="margin:0 0 8px;color:var(--navy);">👑 Abonnement (30 jours — 3 000 FCFA)</h4>
+        <div id="subStatusBox" class="pay-box"></div>
+        <div id="modalSubscriptionActions"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: VALIDATE 4-DIGIT CODE -->
+    <div id="codeModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>🔐 Valider la livraison</h2>
+          <button type="button" class="close-btn" onclick="closeModal('codeModal')">×</button>
+        </div>
+        <p class="text-muted" id="codeModalDesc">Demandez le code secret à 4 chiffres au client pour confirmer la remise du colis.</p>
+        <form onsubmit="confirmDeliveryCode(event)">
+          <input type="hidden" id="verifyDeliveryId" />
+          <label>Code à 4 chiffres</label>
+          <input type="number" id="verifyCodeInput" placeholder="Ex: 4821" min="1000" max="9999" required style="font-size:20px;text-align:center;letter-spacing:6px;font-weight:800;" />
+          <button type="submit" class="btn btn-primary">Confirmer la livraison</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ADMIN PIN -->
+    <div id="adminPinModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>🛡️ Accès Admin Caché</h2>
+          <button type="button" class="close-btn" onclick="closeModal('adminPinModal')">×</button>
+        </div>
+        <form onsubmit="verifyAdminPin(event)">
+          <label>Entrez le code PIN Administrateur (défaut : 1234)</label>
+          <input type="password" id="adminPinInput" inputmode="numeric" placeholder="••••" required style="font-size:20px;text-align:center;letter-spacing:6px;" />
+          <button type="submit" class="btn btn-primary">Déverrouiller</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ADMIN PANEL -->
+    <div id="adminPanelModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>⚙️ Espace Admin — Commerçants</h2>
+          <button type="button" class="close-btn" onclick="closeModal('adminPanelModal')">×</button>
+        </div>
+
+        <div class="card" style="background:#F8FAFC;">
+          <h4 style="margin:0 0 8px;color:var(--navy);font-size:13px;">🔑 Modifier le code PIN Admin</h4>
+          <form onsubmit="changeAdminPin(event)" style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="newAdminPin" inputmode="numeric" placeholder="Nouveau PIN (min 4)" minlength="4" required style="margin-bottom:0;" />
+            <button type="submit" class="btn btn-gold btn-sm" style="height:40px;white-space:nowrap;">Changer</button>
+          </form>
+        </div>
+
+        <h4 style="margin:8px 0;color:var(--navy);font-size:14px;">👥 Liste des commerçants (<span id="adminUserCount">0</span>)</h4>
+        <div id="adminUsersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // CONSTANTS & LOCALSTORAGE KEYS
+    // ==============================
+    const LS_USERS = 'crf_users_v1';
+    const LS_SESSION = 'crf_session_user_id_v1';
+    const LS_ADMIN_PIN = 'crf_admin_pin_v1';
+    const LS_DATA_PREFIX = 'crf_shop_data_v1_';
+
+    const SUB_PRICE = 3000;
+    const SUB_DAYS = 30;
+    const TRIAL_DAYS = 7;
+    const REMINDER_DAYS = 5;
+    const ORANGE_NUM = '697 97 71 82';
+    const MTN_NUM = '679 65 06 71';
+    const WA_ADMIN_NUM = '237697977182';
+
+    // Current UI states
+    let currentSaleCat = 'Boissons';
+    let currentSaleChannel = 'Boutique';
+    let currentSalePayment = 'Espèces';
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    // ==============================
+    // HELPERS
+    // ==============================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatFCFA(amount) {
+      const n = Math.round(Number(amount) || 0);
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    }
+
+    function daysRemaining(expiresAt) {
+      const diff = expiresAt - Date.now();
+      return Math.ceil(diff / 86400000);
+    }
+
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function cleanPhoneForTel(phone) {
+      const digits = String(phone || '').replace(/[^\d+]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('+')) return digits;
+      if (digits.startsWith('237')) return '+' + digits;
+      return '+237' + digits;
+    }
+
+    // ==============================
+    // STORAGE ACCESSORS
+    // ==============================
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_USERS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(LS_USERS, JSON.stringify(users));
+    }
+
+    function getCurrentUserId() {
+      return localStorage.getItem(LS_SESSION);
+    }
+
+    function getCurrentUser() {
+      const id = getCurrentUserId();
+      if (!id) return null;
+      return getUsers().find(u => u.id === id) || null;
+    }
+
+    function getAdminPin() {
+      return localStorage.getItem(LS_ADMIN_PIN) || '1234';
+    }
+
+    function getShopData(userId) {
+      const key = LS_DATA_PREFIX + userId;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      // Seed realistic starter data for new Cameroon shop
+      const starter = {
+        sales: [],
+        stocks: [
+          { id: uid('stk'), name: 'Eau Minérale 1.5L (Pack)', category: 'Boissons', qty: 12, minQty: 4, price: 2000 },
+          { id: uid('stk'), name: 'Sac à dos urbain', category: 'Sacs', qty: 2, minQty: 3, price: 8500 },
+          { id: uid('stk'), name: 'Fer à repasser', category: 'Électroménager', qty: 5, minQty: 2, price: 12000 }
+        ],
+        suppliers: [
+          { id: uid('sup'), name: 'Dépôt Boissons Akwa', category: 'Boissons', phone: '699112233' },
+          { id: uid('sup'), name: 'Grossiste Marché Central', category: 'Sacs & Chaussures', phone: '677445566' }
+        ],
+        drivers: [
+          { id: uid('drv'), name: 'Moussa Express', phone: '695001122', zone: 'Akwa, Deido, Bonapriso' },
+          { id: uid('drv'), name: 'Jean-Paul Moto', phone: '674334455', zone: 'Makepe, Bonamoussadi' }
+        ],
+        deliveries: []
+      };
+      localStorage.setItem(key, JSON.stringify(starter));
+      return starter;
+    }
+
+    function saveShopData(userId, data) {
+      localStorage.setItem(LS_DATA_PREFIX + userId, JSON.stringify(data));
+    }
+
+    // ==============================
+    // AUTHENTICATION
+    // ==============================
+    function switchAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    }
+
+    function normalizeIdentifier(val) {
+      return val.trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const shopName = document.getElementById('regShopName').value.trim();
+      const identifier = document.getElementById('regIdentifier').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      const users = getUsers();
+      const norm = normalizeIdentifier(identifier);
+      if (users.some(u => normalizeIdentifier(u.identifier) === norm)) {
+        showToast('Ce téléphone ou email est déjà utilisé.');
+        return;
+      }
+
+      const now = Date.now();
+      const newUser = {
+        id: uid('usr'),
+        shopName,
+        identifier,
+        password,
+        createdAt: now,
+        expiresAt: now + TRIAL_DAYS * 86400000,
+        isTrial: true,
+        suspended: false
+      };
+
+      users.push(newUser);
+      saveUsers(users);
+      localStorage.setItem(LS_SESSION, newUser.id);
+      getShopData(newUser.id); // initialize starter data
+
+      e.target.reset();
+      showToast('Compte créé ! 7 jours d\'essai gratuit activés 🎉');
+      renderApp();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const norm = normalizeIdentifier(identifier);
+
+      const user = getUsers().find(u => normalizeIdentifier(u.identifier) === norm && u.password === password);
+      if (!user) {
+        showToast('Identifiant ou mot de passe incorrect.');
+        return;
+      }
+
+      localStorage.setItem(LS_SESSION, user.id);
+      e.target.reset();
+      showToast('Bienvenue dans ' + user.shopName + ' !');
+      renderApp();
+    }
+
+    function logout() {
+      localStorage.removeItem(LS_SESSION);
+      renderApp();
+    }
+
+    // ==============================
+    // SUBSCRIPTION & EXPIRY LOGIC
+    // ==============================
+    function buildSubscriptionHTML(user, isSuspended) {
+      const waMsg = encodeURIComponent(
+        `Bonjour Coley Relais Flow, je souhaite confirmer mon abonnement de 30 jours (3 000 FCFA).\n` +
+        `Boutique : ${user.shopName}\n` +
+        `Compte : ${user.identifier}`
+      );
+      const waUrl = `https://wa.me/${WA_ADMIN_NUM}?text=${waMsg}`;
+
+      return `
+        <div class="pay-box" style="text-align:left;">
+          <div style="font-weight:800;color:var(--navy);margin-bottom:6px;">Tarif : 3 000 FCFA / 30 jours</div>
+          <div class="pay-line">
+            <span>🟠 <strong>Orange Money :</strong> ${ORANGE_NUM}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyNumber('${ORANGE_NUM}')">Copier</button>
+          </div>
+          <div class="pay-line">
+            <span>🟡 <strong>MTN MoMo :</strong> ${MTN_NUM}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyNumber('${MTN_NUM}')">Copier</button>
+          </div>
+        </div>
+        ${isSuspended
+          ? `<div class="alert-box">⛔ Compte suspendu par l'administrateur. Contactez le support sur WhatsApp.</div>`
+          : `<button type="button" class="btn btn-gold" style="margin-bottom:8px;" onclick="payWithCamPay()">💳 Payer maintenant (CamPay)</button>`
+        }
+        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-wa">
+          💬 Confirmer sur WhatsApp
+        </a>
+      `;
+    }
+
+    function copyNumber(num) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num.replace(/\s+/g, ''));
+      }
+      showToast('Numéro copié : ' + num);
+    }
+
+    function payWithCamPay() {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (user.suspended) {
+        showToast('Compte suspendu : contactez l\'administrateur.');
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === user.id);
+      if (idx === -1) return;
+
+      const base = Math.max(Date.now(), users[idx].expiresAt);
+      users[idx].expiresAt = base + SUB_DAYS * 86400000;
+      users[idx].isTrial = false;
+      saveUsers(users);
+
+      closeModal('caisseModal');
+      showToast('✅ Paiement CamPay confirmé : +30 jours activés !');
+      renderApp();
+    }
+
+    // ==============================
+    // MAIN RENDERING
+    // ==============================
+    function renderApp() {
+      const user = getCurrentUser();
+      const authScreen = document.getElementById('authScreen');
+      const mainApp = document.getElementById('mainApp');
+
+      if (!user) {
+        authScreen.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      mainApp.classList.remove('hidden');
+      document.getElementById('headerShopName').textContent = user.shopName;
+
+      const remDays = daysRemaining(user.expiresAt);
+      const isExpired = remDays <= 0;
+      const isBlocked = user.suspended || isExpired;
+
+      // Reminder banner dès 5 jours restants (1..5 days left)
+      const banner = document.getElementById('trialBanner');
+      if (!isBlocked && remDays <= REMINDER_DAYS) {
+        banner.classList.remove('hidden');
+        const label = user.isTrial ? 'd\'essai gratuit' : 'd\'abonnement';
+        document.getElementById('trialBannerText').textContent =
+          `⏳ Rappel : il vous reste ${remDays} jour${remDays > 1 ? 's' : ''} ${label} !`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const blockedView = document.getElementById('blockedView');
+      const workspaceView = document.getElementById('workspaceView');
+      const bottomNav = document.getElementById('bottomNav');
+
+      if (isBlocked) {
+        blockedView.classList.remove('hidden');
+        workspaceView.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+
+        document.getElementById('blockedTitle').textContent = user.suspended
+          ? 'Compte suspendu'
+          : (user.isTrial ? 'Essai gratuit expiré' : 'Abonnement expiré');
+        document.getElementById('blockedDesc').textContent = user.suspended
+          ? 'Votre compte a été suspendu par l\'administrateur.'
+          : 'Votre période de validité est arrivée à expiration. Renouvelez pour 3 000 FCFA (30 jours) pour débloquer l\'application.';
+        document.getElementById('blockedPaymentBox').innerHTML = buildSubscriptionHTML(user, user.suspended);
+      } else {
+        blockedView.classList.add('hidden');
+        workspaceView.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        renderSalesTab();
+        renderStockTab();
+        renderDeliveryTab();
+      }
+    }
+
+    function switchMainTab(tab, btn) {
+      ['vente', 'stock', 'livraison'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // ==============================
+    // TAB 1: VENTE
+    // ==============================
+    function selectSaleCat(cat, btn) {
+      currentSaleCat = cat;
+      document.querySelectorAll('#saleCatChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function selectSaleChannel(channel, btn) {
+      currentSaleChannel = channel;
+      document.querySelectorAll('#saleChannelChips .chip').forEach(c => c.classList.remove('active-gold'));
+      btn.classList.add('active-gold');
+    }
+
+    function selectSalePayment(pay, btn) {
+      currentSalePayment = pay;
+      document.querySelectorAll('#salePayChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function onSelectStockForSale() {
+      const stockId = document.getElementById('saleStockSelect').value;
+      if (!stockId) return;
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const item = data.stocks.find(s => s.id === stockId);
+      if (item) {
+        document.getElementById('saleLabel').value = item.name;
+        document.getElementById('salePrice').value = item.price;
+        // Match category chip
+        const chips = document.querySelectorAll('#saleCatChips .chip');
+        chips.forEach(c => {
+          if (c.textContent.includes(item.category)) {
+            selectSaleCat(item.category, c);
+          }
+        });
+      }
+    }
+
+    function addSale(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      const stockId = document.getElementById('saleStockSelect').value || null;
+      const label = document.getElementById('saleLabel').value.trim();
+      const unitPrice = Number(document.getElementById('salePrice').value);
+      const qty = Number(document.getElementById('saleQty').value) || 1;
+      const total = unitPrice * qty;
+
+      if (stockId) {
+        const stk = data.stocks.find(s => s.id === stockId);
+        if (stk) {
+          stk.qty = Math.max(0, Number(stk.qty) - qty);
+        }
+      }
+
+      data.sales.unshift({
+        id: uid('sale'),
+        category: currentSaleCat,
+        label,
+        unitPrice,
+        qty,
+        total,
+        channel: currentSaleChannel,
+        payment: currentSalePayment,
+        stockId,
+        createdAt: Date.now()
+      });
+
+      saveShopData(user.id, data);
+      e.target.reset();
+      document.getElementById('saleQty').value = 1;
+      showToast('✅ Vente enregistrée : ' + formatFCFA(total));
+      renderSalesTab();
+      renderStockTab();
+    }
+
+    function deleteSale(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.sales = data.sales.filter(s => s.id !== id);
+      saveShopData(user.id, data);
+      showToast('Vente supprimée.');
+      renderSalesTab();
+    }
+
+    function isToday(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }
+
+    function renderSalesTab() {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      // Populate stock dropdown
+      const sel = document.getElementById('saleStockSelect');
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">-- Prix libre / Saisie manuelle --</option>' +
+        data.stocks.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${formatFCFA(s.price)} • Stock: ${s.qty})</option>`).join('');
+      if (prevVal) sel.value = prevVal;
+
+      const todaySales = data.sales.filter(s => isToday(s.createdAt));
+      const todaySum = todaySales.reduce((acc, s) => acc + Number(s.total), 0);
+      document.getElementById('saleTodayTotal').textContent = formatFCFA(todaySum);
+      document.getElementById('saleTodayCount').textContent = todaySales.length;
+
+      const listEl = document.getElementById('salesList');
+      if (data.sales.length === 0) {
+        listEl.innerHTML = '<p class="text-muted">Aucune vente enregistrée pour le moment.</p>';
+        return;
+      }
+
+      listEl.innerHTML = data.sales.slice(0, 20).map(s => `
+        <div class="list-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:14px;">${escapeHtml(s.label)} <span class="text-muted">×${s.qty}</span></div>
+            <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="badge badge-navy">${escapeHtml(s.category)}</span>
+              <span class="badge badge-gold">${escapeHtml(s.channel)}</span>
+              <span class="badge badge-green">${escapeHtml(s.payment)}</span>
+            </div>
+            <div class="text-muted" style="margin-top:3px;font-size:11px;">${new Date(s.createdAt).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatFCFA(s.total)}</div>
+            <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:2px 4px;margin-top:4px;" onclick="deleteSale('${s.id}')">Suppr.</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==============================
+    // TAB 2: STOCK & FOURNISSEURS
+    // ==============================
+    function switchStockSubtab(tab) {
+      const isProd = tab === 'products';
+      document.getElementById('stockSubProdBtn').classList.toggle('active', isProd);
+      document.getElementById('stockSubSupBtn').classList.toggle('active', !isProd);
+      document.getElementById('stockProductsPane').classList.toggle('hidden', !isProd);
+      document.getElementById('stockSuppliersPane').classList.toggle('hidden', isProd);
+    }
+
+    function addStockItem(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      data.stocks.unshift({
+        id: uid('stk'),
+        name: document.getElementById('prodName').value.trim(),
+        category: document.getElementById('prodCategory').value,
+        qty: Number(document.getElementById('prodQty').value),
+        minQty: Number(document.getElementById('prodMinQty').value),
+        price: Number(document.getElementById('prodPrice').value)
+      });
+
+      saveShopData(user.id, data);
+      e.target.reset();
+      document.getElementById('prodQty').value = 10;
+      document.getElementById('prodMinQty').value = 3;
+      showToast('Produit ajouté au stock !');
+      renderStockTab();
+      renderSalesTab();
+    }
+
+    function adjustStockQty(id, delta) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const item = data.stocks.find(s => s.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty) + delta);
+      saveShopData(user.id, data);
+      renderStockTab();
+      renderSalesTab();
+    }
+
+    function deleteStockItem(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.stocks = data.stocks.filter(s => s.id !== id);
+      saveShopData(user.id, data);
+      renderStockTab();
+      renderSalesTab();
+    }
+
+    function addSupplier(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.suppliers.unshift({
+        id: uid('sup'),
+        name: document.getElementById('supName').value.trim(),
+        category: document.getElementById('supCat').value.trim(),
+        phone: document.getElementById('supPhone').value.trim()
+      });
+      saveShopData(user.id, data);
+      e.target.reset();
+      showToast('Fournisseur enregistré !');
+      renderStockTab();
+    }
+
+    function deleteSupplier(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.suppliers = data.suppliers.filter(s => s.id !== id);
+      saveShopData(user.id, data);
+      renderStockTab();
+    }
+
+    function renderStockTab() {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      const lowItems = data.stocks.filter(s => Number(s.qty) <= Number(s.minQty));
+      const alertBox = document.getElementById('lowStockAlert');
+      const navBadge = document.getElementById('navStockBadge');
+
+      if (lowItems.length > 0) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('lowStockAlertText').textContent =
+          `ALERTE STOCK BAS : ${lowItems.length} produit(s) à réapprovisionner (${lowItems.map(i => i.name).join(', ')})`;
+        navBadge.classList.remove('hidden');
+        navBadge.textContent = lowItems.length;
+      } else {
+        alertBox.classList.add('hidden');
+        navBadge.classList.add('hidden');
+      }
+
+      const stockList = document.getElementById('stockList');
+      if (data.stocks.length === 0) {
+        stockList.innerHTML = '<p class="text-muted">Aucun produit en stock.</p>';
+      } else {
+        stockList.innerHTML = data.stocks.map(s => {
+          const isLow = Number(s.qty) <= Number(s.minQty);
+          return `
+            <div class="list-item ${isLow ? 'low-stock' : ''}">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:800;font-size:14px;color:${isLow ? 'var(--danger)' : 'var(--text)'};">
+                  ${escapeHtml(s.name)}
+                </div>
+                <div style="margin-top:3px;">
+                  <span class="badge badge-navy">${escapeHtml(s.category)}</span>
+                  <span class="badge ${isLow ? 'badge-red' : 'badge-green'}">
+                    ${isLow ? '⚠️ STOCK BAS : ' : 'Stock : '}${s.qty} (Seuil: ${s.minQty})
+                  </span>
+                </div>
+                <div class="text-muted" style="margin-top:3px;">Prix vente : <strong>${formatFCFA(s.price)}</strong></div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adjustStockQty('${s.id}', -1)">−</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="adjustStockQty('${s.id}', 1)">+</button>
+                </div>
+                <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:2px;" onclick="deleteStockItem('${s.id}')">Suppr.</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const supList = document.getElementById('suppliersList');
+      if (data.suppliers.length === 0) {
+        supList.innerHTML = '<p class="text-muted">Aucun fournisseur enregistré.</p>';
+      } else {
+        supList.innerHTML = data.suppliers.map(sup => `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:800;font-size:14px;">${escapeHtml(sup.name)}</div>
+              <div class="text-muted">${escapeHtml(sup.category)} • ${escapeHtml(sup.phone)}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="tel:${escapeHtml(cleanPhoneForTel(sup.phone))}" class="btn btn-wa btn-sm">📞 Appeler</a>
+              <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteSupplier('${sup.id}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==============================
+    // TAB 3: LIVRAISON
+    // ==============================
+    function switchDeliverySubtab(tab) {
+      const isParcels = tab === 'parcels';
+      document.getElementById('delSubParcelsBtn').classList.toggle('active', isParcels);
+      document.getElementById('delSubDriversBtn').classList.toggle('active', !isParcels);
+      document.getElementById('delParcelsPane').classList.toggle('hidden', !isParcels);
+      document.getElementById('delDriversPane').classList.toggle('hidden', isParcels);
+    }
+
+    function toggleCustomQuarter() {
+      const val = document.getElementById('delQuarterSelect').value;
+      document.getElementById('customQuarterWrap').classList.toggle('hidden', val !== 'Autre');
+    }
+
+    function addDriver(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.drivers.unshift({
+        id: uid('drv'),
+        name: document.getElementById('drvName').value.trim(),
+        phone: document.getElementById('drvPhone').value.trim(),
+        zone: document.getElementById('drvZone').value.trim()
+      });
+      saveShopData(user.id, data);
+      e.target.reset();
+      showToast('Livreur ajouté !');
+      renderDeliveryTab();
+    }
+
+    function deleteDriver(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.drivers = data.drivers.filter(d => d.id !== id);
+      saveShopData(user.id, data);
+      renderDeliveryTab();
+    }
+
+    function addDelivery(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      const qSel = document.getElementById('delQuarterSelect').value;
+      const quarter = qSel === 'Autre'
+        ? (document.getElementById('delCustomQuarter').value.trim() || 'Quartier personnalisé')
+        : qSel;
+
+      const driverId = document.getElementById('delDriverSelect').value;
+      const code4 = String(Math.floor(1000 + Math.random() * 9000));
+
+      data.deliveries.unshift({
+        id: uid('col'),
+        clientName: document.getElementById('delClient').value.trim(),
+        clientPhone: document.getElementById('delPhone').value.trim(),
+        quarter,
+        fee: Number(document.getElementById('delFee').value) || 0,
+        desc: document.getElementById('delDesc').value.trim(),
+        driverId,
+        code4,
+        status: 'En cours',
+        createdAt: Date.now()
+      });
+
+      saveShopData(user.id, data);
+      e.target.reset();
+      document.getElementById('delFee').value = 1000;
+      toggleCustomQuarter();
+      showToast('📦 Colis créé ! Code secret : ' + code4);
+      renderDeliveryTab();
+    }
+
+    function openVerifyCodeModal(delId) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const col = data.deliveries.find(d => d.id === delId);
+      if (!col) return;
+
+      document.getElementById('verifyDeliveryId').value = delId;
+      document.getElementById('verifyCodeInput').value = '';
+      document.getElementById('codeModalDesc').textContent =
+        `Colis pour ${col.clientName} (${col.quarter}). Saisissez le code à 4 chiffres du client pour valider la livraison.`;
+      openModal('codeModal');
+    }
+
+    function confirmDeliveryCode(e) {
+      e.preventDefault();
+      const delId = document.getElementById('verifyDeliveryId').value;
+      const entered = document.getElementById('verifyCodeInput').value.trim();
+
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const col = data.deliveries.find(d => d.id === delId);
+      if (!col) return;
+
+      if (entered !== col.code4) {
+        showToast('❌ Code incorrect ! Vérifiez le code à 4 chiffres.');
+        return;
+      }
+
+      col.status = 'Livré';
+      col.deliveredAt = Date.now();
+      saveShopData(user.id, data);
+      closeModal('codeModal');
+      showToast('✅ Colis validé et marqué Livré !');
+      renderDeliveryTab();
+    }
+
+    function deleteDelivery(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.deliveries = data.deliveries.filter(d => d.id !== id);
+      saveShopData(user.id, data);
+      renderDeliveryTab();
+    }
+
+    function renderDeliveryTab() {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      const drvSel = document.getElementById('delDriverSelect');
+      drvSel.innerHTML = '<option value="">-- Non assigné --</option>' +
+        data.drivers.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.zone)})</option>`).join('');
+
+      const delList = document.getElementById('deliveriesList');
+      if (data.deliveries.length === 0) {
+        delList.innerHTML = '<p class="text-muted">Aucun colis en attente.</p>';
+      } else {
+        delList.innerHTML = data.deliveries.map(c => {
+          const drv = data.drivers.find(d => d.id === c.driverId);
+          const isDone = c.status === 'Livré';
+          const waClientMsg = encodeURIComponent(
+            `Bonjour ${c.clientName}, votre colis (${c.desc}) est en route vers ${c.quarter} via ${user.shopName}. Votre code de réception à 4 chiffres est : ${c.code4}.`
+          );
+          const cleanCliTel = cleanPhoneForTel(c.clientPhone).replace('+', '');
+          return `
+            <div class="list-item" style="flex-direction:column;align-items:stretch;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div style="font-weight:800;font-size:14px;">${escapeHtml(c.clientName)} • ${escapeHtml(c.quarter)}</div>
+                  <div class="text-muted">${escapeHtml(c.desc)} • Frais : <strong>${formatFCFA(c.fee)}</strong></div>
+                  <div class="text-muted">Livreur : ${drv ? escapeHtml(drv.name) : 'Non assigné'}</div>
+                </div>
+                <span class="badge ${isDone ? 'badge-green' : 'badge-orange'}">${escapeHtml(c.status)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
+                <div>
+                  <span class="text-muted">Code :</span> <span class="code-pill">${escapeHtml(c.code4)}</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  ${!isDone ? `<a href="https://wa.me/${cleanCliTel}?text=${waClientMsg}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 Code WA</a>` : ''}
+                  ${!isDone ? `<button type="button" class="btn btn-primary btn-sm" onclick="openVerifyCodeModal('${c.id}')">🔐 Valider</button>` : ''}
+                  <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDelivery('${c.id}')">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const drvList = document.getElementById('driversList');
+      if (data.drivers.length === 0) {
+        drvList.innerHTML = '<p class="text-muted">Aucun livreur enregistré.</p>';
+      } else {
+        drvList.innerHTML = data.drivers.map(d => `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:800;font-size:14px;">🛵 ${escapeHtml(d.name)}</div>
+              <div class="text-muted">${escapeHtml(d.zone)} • ${escapeHtml(d.phone)}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="tel:${escapeHtml(cleanPhoneForTel(d.phone))}" class="btn btn-wa btn-sm">📞 Appeler</a>
+              <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDriver('${d.id}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==============================
+    // MODAL: CAISSE / ABONNEMENT
+    // ==============================
+    function openCaisseModal() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const data = getShopData(user.id);
+
+      const now = Date.now();
+      const weekStart = now - 7 * 86400000;
+
+      const daySales = data.sales.filter(s => isToday(s.createdAt));
+      const weekSales = data.sales.filter(s => s.createdAt >= weekStart);
+
+      const dayTotal = daySales.reduce((a, s) => a + Number(s.total), 0);
+      const weekTotal = weekSales.reduce((a, s) => a + Number(s.total), 0);
+
+      document.getElementById('caisseDayTotal').textContent = formatFCFA(dayTotal);
+      document.getElementById('caisseWeekTotal').textContent = formatFCFA(weekTotal);
+
+      const sumBy = (arr, key, val) => arr.filter(x => x[key] === val).reduce((a, s) => a + Number(s.total), 0);
+
+      document.getElementById('caisseBreakdown').innerHTML = `
+        <div style="font-weight:800;color:var(--navy);margin-bottom:4px;">Détail du jour :</div>
+        <div>💵 Espèces : <strong>${formatFCFA(sumBy(daySales, 'payment', 'Espèces'))}</strong></div>
+        <div>🟠 Orange Money : <strong>${formatFCFA(sumBy(daySales, 'payment', 'Orange'))}</strong></div>
+        <div>🟡 MTN MoMo : <strong>${formatFCFA(sumBy(daySales, 'payment', 'MTN'))}</strong></div>
+        <div style="margin-top:4px;border-top:1px solid #E2E8F0;padding-top:4px;">
+          🏪 Boutique : <strong>${formatFCFA(sumBy(daySales, 'channel', 'Boutique'))}</strong> •
+          📦 Point Relais : <strong>${formatFCFA(sumBy(daySales, 'channel', 'Point Relais'))}</strong>
+        </div>
+      `;
+
+      const rem = daysRemaining(user.expiresAt);
+      const statusText = user.suspended
+        ? '⛔ Suspendu'
+        : (rem > 0 ? `✅ Actif (${rem} jour${rem > 1 ? 's' : ''} restant${rem > 1 ? 's' : ''} — Expire le ${formatDate(user.expiresAt)})` : '❌ Expiré');
+
+      document.getElementById('subStatusBox').innerHTML = `
+        <div><strong>Statut :</strong> ${statusText}</div>
+        <div><strong>Type :</strong> ${user.isTrial ? 'Essai gratuit (7j)' : 'Abonnement 30 jours'}</div>
+      `;
+
+      document.getElementById('modalSubscriptionActions').innerHTML = buildSubscriptionHTML(user, user.suspended);
+      openModal('caisseModal');
+    }
+
+    function shareCaisseWhatsApp() {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const weekStart = Date.now() - 7 * 86400000;
+
+      const daySales = data.sales.filter(s => isToday(s.createdAt));
+      const weekSales = data.sales.filter(s => s.createdAt >= weekStart);
+
+      const dayTotal = daySales.reduce((a, s) => a + Number(s.total), 0);
+      const weekTotal = weekSales.reduce((a, s) => a + Number(s.total), 0);
+
+      const sumPay = p => daySales.filter(s => s.payment === p).reduce((a, s) => a + Number(s.total), 0);
+
+      const msg =
+        `📊 *BILAN CAISSE — ${user.shopName}*\n` +
+        `📅 Date : ${formatDate(Date.now())}\n\n` +
+        `💰 *Recettes du jour :* ${formatFCFA(dayTotal)} (${daySales.length} vente(s))\n` +
+        `- Espèces : ${formatFCFA(sumPay('Espèces'))}\n` +
+        `- Orange Money : ${formatFCFA(sumPay('Orange'))}\n` +
+        `- MTN MoMo : ${formatFCFA(sumPay('MTN'))}\n\n` +
+        `📈 *Recettes semaine (7j) :* ${formatFCFA(weekTotal)} (${weekSales.length} vente(s))\n` +
+        `_Généré par Coley Relais Flow_`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    // ==============================
+    // HIDDEN ADMIN SPACE (5 LOGO TAPS)
+    // ==============================
+    function handleLogoTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2500);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        clearTimeout(logoTapTimer);
+        document.getElementById('adminPinInput').value = '';
+        openModal('adminPinModal');
+      }
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered !== getAdminPin()) {
+        showToast('❌ Code PIN incorrect.');
+        return;
+      }
+      closeModal('adminPinModal');
+      renderAdminPanel();
+      openModal('adminPanelModal');
+    }
+
+    function changeAdminPin(e) {
+      e.preventDefault();
+      const np = document.getElementById('newAdminPin').value.trim();
+      if (np.length < 4) {
+        showToast('Le PIN doit contenir au moins 4 caractères.');
+        return;
+      }
+      localStorage.setItem(LS_ADMIN_PIN, np);
+      e.target.reset();
+      showToast('🔑 Code PIN Admin modifié avec succès !');
+    }
+
+    function adminActivateMerchant(userId) {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === userId);
+      if (idx === -1) return;
+      const base = Math.max(Date.now(), users[idx].expiresAt);
+      users[idx].expiresAt = base + SUB_DAYS * 86400000;
+      users[idx].suspended = false;
+      users[idx].isTrial = false;
+      saveUsers(users);
+      showToast('✅ Commerçant activé (+30 jours).');
+      renderAdminPanel();
+      if (getCurrentUserId() === userId) renderApp();
+    }
+
+    function adminSuspendMerchant(userId) {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === userId);
+      if (idx === -1) return;
+      users[idx].suspended = true;
+      saveUsers(users);
+      showToast('⛔ Commerçant suspendu.');
+      renderAdminPanel();
+      if (getCurrentUserId() === userId) renderApp();
+    }
+
+    function renderAdminPanel() {
+      const users = getUsers();
+      document.getElementById('adminUserCount').textContent = users.length;
+      const list = document.getElementById('adminUsersList');
+
+      if (users.length === 0) {
+        list.innerHTML = '<p class="text-muted">Aucun commerçant inscrit.</p>';
+        return;
+      }
+
+      list.innerHTML = users.map(u => {
+        const rem = daysRemaining(u.expiresAt);
+        let badge = `<span class="badge badge-green">Actif (${rem}j)</span>`;
+        if (u.suspended) badge = `<span class="badge badge-red">Suspendu</span>`;
+        else if (rem <= 0) badge = `<span class="badge badge-red">Expiré</span>`;
+        else if (u.isTrial) badge = `<span class="badge badge-gold">Essai (${rem}j)</span>`;
+
+        return `
+          <div class="list-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-weight:800;font-size:14px;">${escapeHtml(u.shopName)}</div>
+                <div class="text-muted">${escapeHtml(u.identifier)} • Expire le ${formatDate(u.expiresAt)}</div>
+              </div>
+              ${badge}
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="adminActivateMerchant('${u.id}')">✅ Activer (+30j)</button>
+              <button type="button" class="btn btn-danger btn-sm" style="flex:1;" onclick="adminSuspendMerchant('${u.id}')">⛔ Suspendre</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==============================
+    // MODAL UTILS & INIT
+    // ==============================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+
+    // Boot
+    renderApp();
+  </script>
+</body>
+</html>
