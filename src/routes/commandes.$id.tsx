@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -75,19 +75,52 @@ function OrderLoader({ id }: { id: string }) {
 
 const MESSAGE_KINDS: readonly MessageKind[] = ["confirmation", "arrivee", "rappel"];
 
+type OrderExtra = Order & {
+  city?: string | null;
+  quarter?: string | null;
+  landmark?: string | null;
+  parcel_price?: number | null;
+};
+
+function getOrderZone(order: OrderExtra): string {
+  const parts = [
+    order.city?.trim() ?? "",
+    order.quarter?.trim() ?? "",
+    order.landmark?.trim() ? `Repère : ${order.landmark.trim()}` : "",
+  ].filter(Boolean);
+  if (parts.length > 0) return parts.join(" — ");
+  return order.zone ?? "";
+}
+
+function getCollectorDue(order: OrderExtra): number {
+  if (typeof order.parcel_price === "number" && !Number.isNaN(order.parcel_price)) {
+    return order.parcel_price + order.delivery_fee;
+  }
+  return amountDue(order);
+}
+
 function OrderDetail({ order }: { order: Order }) {
   const relays = useRelays();
   const settings = useSettings();
   const update = useUpdateOrder();
+  const extra = order as OrderExtra;
+  const due = getCollectorDue(extra);
+
   const [paying, setPaying] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("especes");
-  const [collected, setCollected] = useState(String(amountDue(order)));
+  const [collected, setCollected] = useState(String(due));
 
   const relay = (relays.data ?? []).find((r) => r.id === order.relay_id) ?? null;
-  const due = amountDue(order);
   const hasNumber = order.customer_whatsapp.trim() !== "";
+  const telHref = hasNumber ? `tel:${order.customer_whatsapp.trim().replace(/\s+/g, "")}` : null;
+  const fullZone = getOrderZone(extra);
   const ctx = { shopName: settings.data?.shop_name ?? "", relayName: relay?.name ?? null };
   const dialCode = settings.data?.dial_code ?? "237";
+
+  const cancelledStatus =
+    STATUSES.find((s) => s.toLowerCase().includes("annul")) ??
+    STATUSES.find((s) => STATUS_SHORT[s].toLowerCase().includes("annul"));
 
   const save = (patch: Parameters<typeof update.mutate>[0]["patch"], message: string) => {
     update.mutate(
@@ -101,6 +134,7 @@ function OrderDetail({ order }: { order: Order }) {
 
   const chooseStatus = (status: OrderStatus) => {
     if (status === order.status) return;
+    setConfirmingCancel(false);
     if (status === "livree") {
       setCollected(String(due));
       setPaying(true);
@@ -108,7 +142,12 @@ function OrderDetail({ order }: { order: Order }) {
     }
     setPaying(false);
     save(
-      { status, delivered_at: null, amount_collected: null, payment_method: null },
+      {
+        status,
+        delivered_at: null,
+        amount_collected: status === cancelledStatus ? 0 : null,
+        payment_method: null,
+      },
       `Statut : ${STATUS_SHORT[status]}`,
     );
   };
@@ -121,8 +160,27 @@ function OrderDetail({ order }: { order: Order }) {
         amount_collected: parseAmount(collected),
         payment_method: method,
       },
-      "Commande livrée et encaissée",
+      "Commande livrée et ajoutée aux ventes du jour",
     );
+    setPaying(false);
+  };
+
+  const confirmCancel = () => {
+    if (!cancelledStatus) {
+      toast.error("Le statut annulé n'est pas configuré dans STATUSES.");
+      setConfirmingCancel(false);
+      return;
+    }
+    save(
+      {
+        status: cancelledStatus,
+        delivered_at: null,
+        amount_collected: 0,
+        payment_method: null,
+      },
+      "Livraison annulée (0 FCFA enregistré)",
+    );
+    setConfirmingCancel(false);
     setPaying(false);
   };
 
@@ -134,7 +192,7 @@ function OrderDetail({ order }: { order: Order }) {
             <h2 className="truncate text-xl font-extrabold">{order.customer_name}</h2>
             <p className="truncate text-sm text-muted-foreground">
               {order.customer_whatsapp || "Pas de numéro"}
-              {order.zone ? ` · ${order.zone}` : ""}
+              {fullZone ? ` · ${fullZone}` : ""}
             </p>
           </div>
           <StatusBadge status={order.status} />
@@ -151,12 +209,18 @@ function OrderDetail({ order }: { order: Order }) {
             <dt className="text-muted-foreground">Montant</dt>
             <dd className="font-medium">{formatFcfa(order.total_amount)}</dd>
           </div>
+          {typeof extra.parcel_price === "number" ? (
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">Prix du colis à encaisser</dt>
+              <dd className="font-medium">{formatFcfa(extra.parcel_price)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Frais de livraison</dt>
             <dd className="font-medium">{formatFcfa(order.delivery_fee)}</dd>
           </div>
           <div className="flex justify-between gap-3 border-t border-border pt-2 text-base">
-            <dt className="font-bold">Total à payer</dt>
+            <dt className="font-bold">Total à encaisser</dt>
             <dd className="font-extrabold">{formatFcfa(due)}</dd>
           </div>
           {order.status === "livree" && order.amount_collected !== null ? (
@@ -173,6 +237,16 @@ function OrderDetail({ order }: { order: Order }) {
             </div>
           ) : null}
         </dl>
+
+        {telHref ? (
+          <a
+            href={telHref}
+            className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-semibold text-white transition-colors hover:bg-emerald-700"
+          >
+            <Phone className="size-5" />
+            Appeler le client
+          </a>
+        ) : null}
       </Card>
 
       <section className="space-y-2">
@@ -217,6 +291,52 @@ function OrderDetail({ order }: { order: Order }) {
             </button>
           ))}
         </div>
+
+        {order.status !== cancelledStatus ? (
+          <Button
+            type="button"
+            size="touch"
+            variant="outline"
+            className="w-full border-destructive/40 text-destructive hover:bg-destructive/10"
+            disabled={update.isPending}
+            onClick={() => {
+              setPaying(false);
+              setConfirmingCancel(true);
+            }}
+          >
+            Annuler la livraison
+          </Button>
+        ) : null}
+
+        {confirmingCancel ? (
+          <Card className="space-y-3 border-destructive/50">
+            <p className="font-bold text-destructive">Confirmer l'annulation</p>
+            <p className="text-sm text-muted-foreground">
+              Voulez-vous vraiment passer cette livraison au statut annulé ? 0 FCFA sera enregistré dans les ventes.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                size="touch"
+                variant="outline"
+                disabled={update.isPending}
+                onClick={() => setConfirmingCancel(false)}
+              >
+                Retour
+              </Button>
+              <Button
+                type="button"
+                size="touch"
+                variant="destructive"
+                disabled={update.isPending}
+                onClick={confirmCancel}
+              >
+                Confirmer
+              </Button>
+            </div>
+          </Card>
+        ) : null}
+
         {paying ? (
           <Card className="space-y-3 border-primary">
             <p className="font-bold">Encaissement</p>
