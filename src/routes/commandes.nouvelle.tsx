@@ -9,6 +9,19 @@ import { Input } from "@/components/ui/input";
 import { useCreateOrder, useProducts, useRelays } from "@/lib/data";
 import { formatFcfa, parseAmount, STATUS_LABELS, STATUSES } from "@/lib/domain";
 
+const CAMEROON_CITIES = [
+  "Yaoundé",
+  "Douala",
+  "Bafoussam",
+  "Bamenda",
+  "Garoua",
+  "Maroua",
+  "Ngaoundéré",
+  "Bertoua",
+  "Buea",
+  "Ebolowa",
+] as const;
+
 export const Route = createFileRoute("/commandes/nouvelle")({
   head: () => ({
     meta: [
@@ -35,18 +48,22 @@ function NewOrderForm() {
 
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [zone, setZone] = useState("");
+  const [city, setCity] = useState("");
+  const [quarter, setQuarter] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [productId, setProductId] = useState("");
   const [item, setItem] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [amount, setAmount] = useState("");
+  const [parcelPrice, setParcelPrice] = useState("0");
   const [fee, setFee] = useState("");
   const [relayId, setRelayId] = useState("");
   const [status, setStatus] = useState<string>("en_attente");
 
   const productList = products.data ?? [];
   const qty = Math.max(1, parseAmount(quantity));
-  const total = parseAmount(amount) + parseAmount(fee);
+  const orderTotal = parseAmount(amount) + parseAmount(fee);
+  const collectorTotal = parseAmount(parcelPrice) + parseAmount(fee);
 
   const pickProduct = (id: string, nextQty: number) => {
     setProductId(id);
@@ -63,14 +80,27 @@ function NewOrderForm() {
       toast.error("Indiquez le nom du client et l'article.");
       return;
     }
+
+    const formattedZone = [
+      city,
+      quarter.trim(),
+      landmark.trim() !== "" ? `Repère : ${landmark.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join(" — ");
+
     createOrder.mutate(
       {
         customer_name: name.trim(),
         customer_whatsapp: whatsapp.trim(),
-        zone: zone.trim(),
+        zone: formattedZone,
+        city,
+        quarter: quarter.trim(),
+        landmark: landmark.trim(),
         item: item.trim(),
         quantity: qty,
         total_amount: parseAmount(amount),
+        parcel_price: parseAmount(parcelPrice),
         delivery_fee: parseAmount(fee),
         status,
         ...(productId !== "" ? { product_id: productId } : {}),
@@ -111,12 +141,33 @@ function NewOrderForm() {
           autoComplete="off"
         />
       </Field>
-      <Field label="Quartier / zone de livraison" htmlFor="zone">
+      <Field label="Ville" htmlFor="city">
+        <NativeSelect id="city" value={city} onChange={(e) => setCity(e.target.value)}>
+          <option value="">Choisir une ville</option>
+          {CAMEROON_CITIES.map((cityName) => (
+            <option key={cityName} value={cityName}>
+              {cityName}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field label="Quartier" htmlFor="quarter">
         <Input
-          id="zone"
+          id="quarter"
           className={fieldClass}
-          value={zone}
-          onChange={(e) => setZone(e.target.value)}
+          placeholder="Ex. Bastos, Akwa, Bonapriso"
+          value={quarter}
+          onChange={(e) => setQuarter(e.target.value)}
+          autoComplete="off"
+        />
+      </Field>
+      <Field label="Endroit précis / Repère" htmlFor="landmark">
+        <Input
+          id="landmark"
+          className={fieldClass}
+          placeholder="Ex. Carrefour, station, face pharmacie"
+          value={landmark}
+          onChange={(e) => setLandmark(e.target.value)}
           autoComplete="off"
         />
       </Field>
@@ -187,6 +238,21 @@ function NewOrderForm() {
       </div>
 
       <Field
+        label="Prix du colis à encaisser (FCFA)"
+        htmlFor="parcelPrice"
+        hint="Laissez 0 si la commande est déjà payée."
+      >
+        <Input
+          id="parcelPrice"
+          className={fieldClass}
+          inputMode="numeric"
+          placeholder="0"
+          value={parcelPrice}
+          onChange={(e) => setParcelPrice(e.target.value)}
+        />
+      </Field>
+
+      <Field
         label="Livreur ou point relais"
         htmlFor="relay"
         {...((relays.data ?? []).length === 0
@@ -213,9 +279,17 @@ function NewOrderForm() {
         </NativeSelect>
       </Field>
 
-      <div className="rounded-2xl bg-secondary px-4 py-3">
-        <p className="text-sm text-muted-foreground">Total à payer par le client</p>
-        <p className="text-2xl font-extrabold">{formatFcfa(total)}</p>
+      <div className="rounded-2xl bg-secondary px-4 py-3 space-y-1">
+        <p className="text-sm text-muted-foreground">Total à récupérer par le livreur</p>
+        <p className="text-2xl font-extrabold">{formatFcfa(collectorTotal)}</p>
+        <p className="text-xs text-muted-foreground">
+          Colis ({formatFcfa(parseAmount(parcelPrice))}) + Livraison ({formatFcfa(parseAmount(fee))})
+        </p>
+        {parseAmount(amount) > 0 ? (
+          <p className="text-xs text-muted-foreground pt-1">
+            Total commande : {formatFcfa(orderTotal)}
+          </p>
+        ) : null}
       </div>
 
       <Button type="submit" size="touch" className="w-full" disabled={createOrder.isPending}>
