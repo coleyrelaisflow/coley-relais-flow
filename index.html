@@ -218,7 +218,6 @@
       grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
     }
-
     /* Buttons */
     .btn {
       width: 100%;
@@ -252,6 +251,11 @@
 
     .btn-wa {
       background: var(--wa-green);
+      color: #fff;
+    }
+
+    .btn-call {
+      background: var(--success);
       color: #fff;
     }
 
@@ -313,7 +317,7 @@
       background: var(--white);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 50;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
     }
@@ -356,7 +360,7 @@
     .nav-badge {
       position: absolute;
       top: 4px;
-      right: 22%;
+      right: 18%;
       background: var(--danger);
       color: #fff;
       font-size: 10px;
@@ -472,9 +476,8 @@
       font-size: 17px;
       font-weight: 800;
       margin-top: 3px;
-    }
-
-    /* Auth & Blocked Screens */
+      }
+ /* Auth & Blocked Screens */
     .auth-screen {
       flex: 1;
       display: flex;
@@ -624,26 +627,19 @@
           <img src="logo.png" alt="CRF" style="width:74px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.28);" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
           <svg style="display:none;width:74px;height:74px;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,0.28);" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
             <rect width="200" height="200" rx="42" fill="#163284"/>
-            <!-- Speed lines -->
             <rect x="26" y="72" width="22" height="5" rx="2.5" fill="#FFFFFF"/>
             <rect x="18" y="88" width="32" height="5" rx="2.5" fill="#FFFFFF"/>
             <rect x="34" y="103" width="16" height="5" rx="2.5" fill="#FFFFFF"/>
-            <!-- Isometric Box -->
             <polygon points="100,38 148,62 100,86 52,62" fill="#FFFFFF"/>
             <polygon points="52,62 100,86 100,136 52,112" fill="#FFFFFF"/>
             <polygon points="100,86 148,62 148,112 100,136" fill="#F7A81B"/>
-            <!-- Tape on box -->
             <polygon points="73,51 87,44 128,65 114,72" fill="#F7A81B"/>
             <polygon points="73,73 87,80 87,101 80,96 73,101" fill="#F7A81B"/>
-            <!-- Orbit ring -->
             <path d="M 48 104 C 34 122, 62 138, 102 128 C 145 117, 166 96, 152 78" fill="none" stroke="#F7A81B" stroke-width="7" stroke-linecap="round"/>
-            <!-- Checkmark swoosh -->
             <path d="M 65 98 L 94 134 L 166 56 L 100 116 Z" fill="#F7A81B" stroke="#163284" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Gold CFA Coin -->
             <circle cx="136" cy="112" r="22" fill="#FBBF24" stroke="#F7A81B" stroke-width="3"/>
             <circle cx="136" cy="112" r="17" fill="#FDE047" stroke="#D97706" stroke-width="1.5"/>
             <text x="136" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#D97706">₣</text>
-            <!-- CRF Text -->
             <text x="100" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#FFFFFF" letter-spacing="1.5">CRF</text>
           </svg>
         </div>
@@ -723,7 +719,6 @@
         <span id="trialBannerText">⏳ Il vous reste 5 jours d'essai.</span>
         <button type="button" onclick="openCaisseModal(true)">Renouveler</button>
       </div>
-
       <!-- BLOCKED SCREEN (Expired or Suspended) -->
       <main id="blockedView" class="main-content hidden">
         <div class="card" style="border:2px solid var(--danger);text-align:center;">
@@ -889,7 +884,6 @@
             </div>
           </div>
         </section>
-
         <!-- TAB 3: LIVRAISON -->
         <section id="tab-livraison" class="hidden">
           <div class="subtabs">
@@ -912,31 +906,44 @@
                     <input type="tel" id="delPhone" placeholder="677112233" required />
                   </div>
                 </div>
+
+                <label>Ville (Chef-lieu de région)</label>
+                <select id="delCitySelect" required>
+                  <option value="">-- Choisir une ville --</option>
+                  <option value="Yaoundé">Yaoundé</option>
+                  <option value="Douala">Douala</option>
+                  <option value="Bafoussam">Bafoussam</option>
+                  <option value="Bamenda">Bamenda</option>
+                  <option value="Garoua">Garoua</option>
+                  <option value="Maroua">Maroua</option>
+                  <option value="Ngaoundéré">Ngaoundéré</option>
+                  <option value="Bertoua">Bertoua</option>
+                  <option value="Buea">Buea</option>
+                  <option value="Ebolowa">Ebolowa</option>
+                </select>
+
                 <div class="row-2">
                   <div>
                     <label>Quartier</label>
-                    <select id="delQuarterSelect" onchange="toggleCustomQuarter()">
-                      <option value="Akwa (Douala)">Akwa (Douala)</option>
-                      <option value="Bonapriso (Douala)">Bonapriso (Douala)</option>
-                      <option value="Bonamoussadi (Douala)">Bonamoussadi (Douala)</option>
-                      <option value="Makepe (Douala)">Makepe (Douala)</option>
-                      <option value="Deido (Douala)">Deido (Douala)</option>
-                      <option value="Ndokotti (Douala)">Ndokotti (Douala)</option>
-                      <option value="Bastos (Yaoundé)">Bastos (Yaoundé)</option>
-                      <option value="Mvog-Mbi (Yaoundé)">Mvog-Mbi (Yaoundé)</option>
-                      <option value="Biyem-Assi (Yaoundé)">Biyem-Assi (Yaoundé)</option>
-                      <option value="Autre">Autre quartier...</option>
-                    </select>
+                    <input type="text" id="delQuarterInput" placeholder="Ex: Akwa, Bastos" required />
+                  </div>
+                  <div>
+                    <label>Endroit précis / Repère</label>
+                    <input type="text" id="delLandmark" placeholder="Ex: Carrefour, station" required />
+                  </div>
+                </div>
+
+                <div class="row-2">
+                  <div>
+                    <label>Prix du colis à encaisser (FCFA)</label>
+                    <input type="number" id="delParcelPrice" min="0" value="0" oninput="updateDeliveryPreview()" required />
                   </div>
                   <div>
                     <label>Frais livraison (FCFA)</label>
-                    <input type="number" id="delFee" min="0" value="1000" required />
+                    <input type="number" id="delFee" min="0" value="1000" oninput="updateDeliveryPreview()" required />
                   </div>
                 </div>
-                <div id="customQuarterWrap" class="hidden">
-                  <label>Préciser le quartier</label>
-                  <input type="text" id="delCustomQuarter" placeholder="Nom du quartier" />
-                </div>
+
                 <div class="row-2">
                   <div>
                     <label>Description colis</label>
@@ -947,11 +954,18 @@
                     <select id="delDriverSelect"></select>
                   </div>
                 </div>
+
                 <div class="pay-box" style="margin-bottom:10px;">
-                  🔐 Un <strong>code secret à 4 chiffres</strong> sera généré automatiquement pour sécuriser la remise au client.
+                  <div>💰 Total à encaisser par le livreur : <strong id="delTotalPreview" style="color:var(--navy);">1 000 FCFA</strong></div>
+                  <div class="text-muted" style="margin-top:3px;">🔐 Un <strong>code secret à 4 chiffres</strong> sera généré automatiquement pour sécuriser la remise au client.</div>
                 </div>
                 <button type="submit" class="btn btn-gold">Créer le colis & Générer Code</button>
               </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">🛵 Bilan des Livreurs (Espèces encaissées)</h3>
+              <div id="driverBilanList"></div>
             </div>
 
             <div class="card">
@@ -987,9 +1001,57 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 4: DETTES (CRÉDITS CLIENTS) -->
+        <section id="tab-dettes" class="hidden">
+          <div class="stats-grid">
+            <div class="stat-box navy">
+              <div class="stat-label">Total des dettes en cours</div>
+              <div class="stat-value" id="debtTotalPending">0 FCFA</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Clients endettés</div>
+              <div class="stat-value" id="debtPendingCount" style="color:var(--danger);">0</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">📒 Enregistrer un crédit client</h3>
+            <form onsubmit="addDebt(event)">
+              <div class="row-2">
+                <div>
+                  <label>Nom du client</label>
+                  <input type="text" id="debtClient" placeholder="Ex: M. Kamga" required />
+                </div>
+                <div>
+                  <label>Téléphone (+237)</label>
+                  <input type="tel" id="debtPhone" placeholder="677001122" required />
+                </div>
+              </div>
+              <label>Motif / Article</label>
+              <input type="text" id="debtReason" placeholder="Ex: 2 paires de chaussures, Casier jus..." required />
+              <div class="row-2">
+                <div>
+                  <label>Montant dû (FCFA)</label>
+                  <input type="number" id="debtAmount" min="1" placeholder="Ex: 5000" required />
+                </div>
+                <div>
+                  <label>Date</label>
+                  <input type="date" id="debtDate" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold">➕ Enregistrer le crédit</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">💳 Bilan des Dettes Clients</h3>
+            <div id="debtsList"></div>
+          </div>
+        </section>
       </main>
 
-      <!-- BOTTOM FIXED NAVIGATION (3 TABS) -->
+      <!-- BOTTOM FIXED NAVIGATION (4 TABS) -->
       <nav id="bottomNav" class="bottom-nav">
         <button type="button" class="nav-btn active" onclick="switchMainTab('vente', this)">
           <span class="nav-icon">🛒</span>
@@ -1004,9 +1066,13 @@
           <span class="nav-icon">🛵</span>
           <span>Livraison</span>
         </button>
+        <button type="button" class="nav-btn" onclick="switchMainTab('dettes', this)">
+          <span class="nav-icon">📒</span>
+          <span>Dettes</span>
+          <span id="navDebtBadge" class="nav-badge hidden">0</span>
+        </button>
       </nav>
     </div>
-
     <!-- MODAL: CAISSE / ABONNEMENT -->
     <div id="caisseModal" class="modal-backdrop">
       <div class="modal-sheet">
@@ -1058,6 +1124,42 @@
       </div>
     </div>
 
+    <!-- MODAL: CANCEL DELIVERY CONFIRMATION -->
+    <div id="cancelDeliveryModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 style="color:var(--danger);">❌ Annuler la livraison</h2>
+          <button type="button" class="close-btn" onclick="closeModal('cancelDeliveryModal')">×</button>
+        </div>
+        <p class="text-muted" id="cancelDeliveryDesc" style="font-size:13px;margin-bottom:14px;">
+          Voulez-vous vraiment annuler ce colis ? Son statut passera à ANNULÉ et 0 FCFA sera ajouté dans les ventes.
+        </p>
+        <input type="hidden" id="cancelDeliveryId" />
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="closeModal('cancelDeliveryModal')">Retour</button>
+          <button type="button" class="btn btn-danger" onclick="confirmCancelDelivery()">Confirmer l'annulation</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SETTLE DEBT CONFIRMATION -->
+    <div id="settleDebtModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2>💵 Encaisser / Solder la dette</h2>
+          <button type="button" class="close-btn" onclick="closeModal('settleDebtModal')">×</button>
+        </div>
+        <p class="text-muted" id="settleDebtDesc" style="font-size:13px;margin-bottom:14px;">
+          Confirmez-vous l'encaissement de cette dette ? Le montant sera ajouté dans les Ventes d'aujourd'hui.
+        </p>
+        <input type="hidden" id="settleDebtId" />
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="closeModal('settleDebtModal')">Annuler</button>
+          <button type="button" class="btn btn-gold" onclick="confirmSettleDebt()">✅ Confirmer l'encaissement</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: ADMIN PIN -->
     <div id="adminPinModal" class="modal-backdrop">
       <div class="modal-sheet">
@@ -1096,9 +1198,6 @@
   </div>
 
   <script>
-    // ==============================
-    // CONSTANTS & LOCALSTORAGE KEYS
-    // ==============================
     const LS_USERS = 'crf_users_v1';
     const LS_SESSION = 'crf_session_user_id_v1';
     const LS_ADMIN_PIN = 'crf_admin_pin_v1';
@@ -1112,16 +1211,12 @@
     const MTN_NUM = '679 65 06 71';
     const WA_ADMIN_NUM = '237697977182';
 
-    // Current UI states
     let currentSaleCat = 'Boissons';
     let currentSaleChannel = 'Boutique';
     let currentSalePayment = 'Espèces';
     let logoTapCount = 0;
     let logoTapTimer = null;
 
-    // ==============================
-    // HELPERS
-    // ==============================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1157,6 +1252,14 @@
       return new Date(ts).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
+    function todayInputDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function cleanPhoneForTel(phone) {
       const digits = String(phone || '').replace(/[^\d+]/g, '');
       if (!digits) return '';
@@ -1165,9 +1268,6 @@
       return '+237' + digits;
     }
 
-    // ==============================
-    // STORAGE ACCESSORS
-    // ==============================
     function getUsers() {
       try {
         return JSON.parse(localStorage.getItem(LS_USERS)) || [];
@@ -1198,9 +1298,17 @@
       const key = LS_DATA_PREFIX + userId;
       try {
         const raw = localStorage.getItem(key);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.sales)) parsed.sales = [];
+          if (!Array.isArray(parsed.stocks)) parsed.stocks = [];
+          if (!Array.isArray(parsed.suppliers)) parsed.suppliers = [];
+          if (!Array.isArray(parsed.drivers)) parsed.drivers = [];
+          if (!Array.isArray(parsed.deliveries)) parsed.deliveries = [];
+          if (!Array.isArray(parsed.debts)) parsed.debts = [];
+          return parsed;
+        }
       } catch {}
-      // Seed realistic starter data for new Cameroon shop
       const starter = {
         sales: [],
         stocks: [
@@ -1216,7 +1324,8 @@
           { id: uid('drv'), name: 'Moussa Express', phone: '695001122', zone: 'Akwa, Deido, Bonapriso' },
           { id: uid('drv'), name: 'Jean-Paul Moto', phone: '674334455', zone: 'Makepe, Bonamoussadi' }
         ],
-        deliveries: []
+        deliveries: [],
+        debts: []
       };
       localStorage.setItem(key, JSON.stringify(starter));
       return starter;
@@ -1225,10 +1334,6 @@
     function saveShopData(userId, data) {
       localStorage.setItem(LS_DATA_PREFIX + userId, JSON.stringify(data));
     }
-
-    // ==============================
-    // AUTHENTICATION
-    // ==============================
     function switchAuthMode(mode) {
       const isLogin = mode === 'login';
       document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
@@ -1269,7 +1374,7 @@
       users.push(newUser);
       saveUsers(users);
       localStorage.setItem(LS_SESSION, newUser.id);
-      getShopData(newUser.id); // initialize starter data
+      getShopData(newUser.id);
 
       e.target.reset();
       showToast('Compte créé ! 7 jours d\'essai gratuit activés 🎉');
@@ -1299,9 +1404,6 @@
       renderApp();
     }
 
-    // ==============================
-    // SUBSCRIPTION & EXPIRY LOGIC
-    // ==============================
     function buildSubscriptionHTML(user, isSuspended) {
       const waMsg = encodeURIComponent(
         `Bonjour Coley Relais Flow, je souhaite confirmer mon abonnement de 30 jours (3 000 FCFA).\n` +
@@ -1361,9 +1463,6 @@
       renderApp();
     }
 
-    // ==============================
-    // MAIN RENDERING
-    // ==============================
     function renderApp() {
       const user = getCurrentUser();
       const authScreen = document.getElementById('authScreen');
@@ -1383,7 +1482,6 @@
       const isExpired = remDays <= 0;
       const isBlocked = user.suspended || isExpired;
 
-      // Reminder banner dès 5 jours restants (1..5 days left)
       const banner = document.getElementById('trialBanner');
       if (!isBlocked && remDays <= REMINDER_DAYS) {
         banner.classList.remove('hidden');
@@ -1417,20 +1515,18 @@
         renderSalesTab();
         renderStockTab();
         renderDeliveryTab();
+        renderDebtsTab();
+        updateDeliveryPreview();
       }
     }
 
     function switchMainTab(tab, btn) {
-      ['vente', 'stock', 'livraison'].forEach(t => {
+      ['vente', 'stock', 'livraison', 'dettes'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-    }
-
-    // ==============================
-    // TAB 1: VENTE
-    // ==============================
+        }
     function selectSaleCat(cat, btn) {
       currentSaleCat = cat;
       document.querySelectorAll('#saleCatChips .chip').forEach(c => c.classList.remove('active'));
@@ -1458,7 +1554,6 @@
       if (item) {
         document.getElementById('saleLabel').value = item.name;
         document.getElementById('salePrice').value = item.price;
-        // Match category chip
         const chips = document.querySelectorAll('#saleCatChips .chip');
         chips.forEach(c => {
           if (c.textContent.includes(item.category)) {
@@ -1526,7 +1621,6 @@
       const user = getCurrentUser();
       const data = getShopData(user.id);
 
-      // Populate stock dropdown
       const sel = document.getElementById('saleStockSelect');
       const prevVal = sel.value;
       sel.innerHTML = '<option value="">-- Prix libre / Saisie manuelle --</option>' +
@@ -1563,9 +1657,6 @@
       `).join('');
     }
 
-    // ==============================
-    // TAB 2: STOCK & FOURNISSEURS
-    // ==============================
     function switchStockSubtab(tab) {
       const isProd = tab === 'products';
       document.getElementById('stockSubProdBtn').classList.toggle('active', isProd);
@@ -1703,17 +1794,13 @@
               <div class="text-muted">${escapeHtml(sup.category)} • ${escapeHtml(sup.phone)}</div>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <a href="tel:${escapeHtml(cleanPhoneForTel(sup.phone))}" class="btn btn-wa btn-sm">📞 Appeler</a>
+              <a href="tel:${escapeHtml(cleanPhoneForTel(sup.phone))}" class="btn btn-call btn-sm">📞 Appeler</a>
               <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteSupplier('${sup.id}')">✕</button>
             </div>
           </div>
         `).join('');
       }
     }
-
-    // ==============================
-    // TAB 3: LIVRAISON
-    // ==============================
     function switchDeliverySubtab(tab) {
       const isParcels = tab === 'parcels';
       document.getElementById('delSubParcelsBtn').classList.toggle('active', isParcels);
@@ -1722,9 +1809,20 @@
       document.getElementById('delDriversPane').classList.toggle('hidden', isParcels);
     }
 
-    function toggleCustomQuarter() {
-      const val = document.getElementById('delQuarterSelect').value;
-      document.getElementById('customQuarterWrap').classList.toggle('hidden', val !== 'Autre');
+    function updateDeliveryPreview() {
+      const parcelEl = document.getElementById('delParcelPrice');
+      const feeEl = document.getElementById('delFee');
+      const previewEl = document.getElementById('delTotalPreview');
+      if (!parcelEl || !feeEl || !previewEl) return;
+      const total = (Number(parcelEl.value) || 0) + (Number(feeEl.value) || 0);
+      previewEl.textContent = formatFCFA(total);
+    }
+
+    function getDeliveryTotal(col) {
+      if (typeof col.totalCollected === 'number' && col.status !== 'ANNULÉ') {
+        return col.totalCollected;
+      }
+      return (Number(col.parcelPrice) || 0) + (Number(col.fee) || 0);
     }
 
     function addDriver(e) {
@@ -1756,11 +1854,11 @@
       const user = getCurrentUser();
       const data = getShopData(user.id);
 
-      const qSel = document.getElementById('delQuarterSelect').value;
-      const quarter = qSel === 'Autre'
-        ? (document.getElementById('delCustomQuarter').value.trim() || 'Quartier personnalisé')
-        : qSel;
-
+      const city = document.getElementById('delCitySelect').value;
+      const quarter = document.getElementById('delQuarterInput').value.trim();
+      const landmark = document.getElementById('delLandmark').value.trim();
+      const parcelPrice = Number(document.getElementById('delParcelPrice').value) || 0;
+      const fee = Number(document.getElementById('delFee').value) || 0;
       const driverId = document.getElementById('delDriverSelect').value;
       const code4 = String(Math.floor(1000 + Math.random() * 9000));
 
@@ -1768,8 +1866,11 @@
         id: uid('col'),
         clientName: document.getElementById('delClient').value.trim(),
         clientPhone: document.getElementById('delPhone').value.trim(),
+        city,
         quarter,
-        fee: Number(document.getElementById('delFee').value) || 0,
+        landmark,
+        parcelPrice,
+        fee,
         desc: document.getElementById('delDesc').value.trim(),
         driverId,
         code4,
@@ -1779,8 +1880,9 @@
 
       saveShopData(user.id, data);
       e.target.reset();
+      document.getElementById('delParcelPrice').value = 0;
       document.getElementById('delFee').value = 1000;
-      toggleCustomQuarter();
+      updateDeliveryPreview();
       showToast('📦 Colis créé ! Code secret : ' + code4);
       renderDeliveryTab();
     }
@@ -1791,10 +1893,13 @@
       const col = data.deliveries.find(d => d.id === delId);
       if (!col) return;
 
+      const loc = [col.city, col.quarter, col.landmark ? `Repère: ${col.landmark}` : ''].filter(Boolean).join(' • ');
+      const total = getDeliveryTotal(col);
+
       document.getElementById('verifyDeliveryId').value = delId;
       document.getElementById('verifyCodeInput').value = '';
       document.getElementById('codeModalDesc').textContent =
-        `Colis pour ${col.clientName} (${col.quarter}). Saisissez le code à 4 chiffres du client pour valider la livraison.`;
+        `Colis pour ${col.clientName} (${loc}). Total à encaisser : ${formatFCFA(total)}. Saisissez le code à 4 chiffres pour valider.`;
       openModal('codeModal');
     }
 
@@ -1813,19 +1918,59 @@
         return;
       }
 
-      col.status = 'Livré';
+      const totalCollected = (Number(col.parcelPrice) || 0) + (Number(col.fee) || 0);
+      col.status = 'LIVRÉ';
       col.deliveredAt = Date.now();
+      col.totalCollected = totalCollected;
+
+      if (totalCollected > 0) {
+        data.sales.unshift({
+          id: uid('sale'),
+          category: 'Autres',
+          label: `Livraison : ${col.desc} (${col.clientName})`,
+          unitPrice: totalCollected,
+          qty: 1,
+          total: totalCollected,
+          channel: 'Point Relais',
+          payment: 'Espèces',
+          deliveryId: col.id,
+          createdAt: Date.now()
+        });
+      }
+
       saveShopData(user.id, data);
       closeModal('codeModal');
-      showToast('✅ Colis validé et marqué Livré !');
+      showToast(`✅ Colis LIVRÉ ! ${formatFCFA(totalCollected)} ajouté aux ventes d'aujourd'hui.`);
       renderDeliveryTab();
+      renderSalesTab();
     }
 
-    function deleteDelivery(id) {
+    function openCancelDeliveryModal(delId) {
       const user = getCurrentUser();
       const data = getShopData(user.id);
-      data.deliveries = data.deliveries.filter(d => d.id !== id);
+      const col = data.deliveries.find(d => d.id === delId);
+      if (!col) return;
+
+      document.getElementById('cancelDeliveryId').value = delId;
+      document.getElementById('cancelDeliveryDesc').textContent =
+        `Voulez-vous vraiment annuler le colis de ${col.clientName} (${col.desc}) ? Le statut passera à ANNULÉ et 0 FCFA sera ajouté dans les ventes.`;
+      openModal('cancelDeliveryModal');
+    }
+
+    function confirmCancelDelivery() {
+      const delId = document.getElementById('cancelDeliveryId').value;
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const col = data.deliveries.find(d => d.id === delId);
+      if (!col) return;
+
+      col.status = 'ANNULÉ';
+      col.cancelledAt = Date.now();
+      col.totalCollected = 0;
+
       saveShopData(user.id, data);
+      closeModal('cancelDeliveryModal');
+      showToast('❌ Colis ANNULÉ (0 FCFA ajouté aux ventes).');
       renderDeliveryTab();
     }
 
@@ -1837,35 +1982,92 @@
       drvSel.innerHTML = '<option value="">-- Non assigné --</option>' +
         data.drivers.map(d => `<option value="${d.id}">${escapeHtml(d.name)} (${escapeHtml(d.zone)})</option>`).join('');
 
+      const deliveredParcels = data.deliveries.filter(c => c.status === 'LIVRÉ' || c.status === 'Livré');
+      const bilanList = document.getElementById('driverBilanList');
+      if (data.drivers.length === 0 && deliveredParcels.length === 0) {
+        bilanList.innerHTML = '<p class="text-muted">Aucun livreur ni livraison validée pour le moment.</p>';
+      } else {
+        let rows = data.drivers.map(d => {
+          const drvCols = deliveredParcels.filter(c => c.driverId === d.id);
+          const drvSum = drvCols.reduce((acc, c) => acc + getDeliveryTotal(c), 0);
+          return `
+            <div class="list-item" style="margin-bottom:6px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">🛵 ${escapeHtml(d.name)}</div>
+                <div class="text-muted">${drvCols.length} livraison(s) validée(s)</div>
+              </div>
+              <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatFCFA(drvSum)}</div>
+            </div>
+          `;
+        });
+
+        const unassignedCols = deliveredParcels.filter(c => !c.driverId || !data.drivers.some(d => d.id === c.driverId));
+        if (unassignedCols.length > 0) {
+          const unSum = unassignedCols.reduce((acc, c) => acc + getDeliveryTotal(c), 0);
+          rows.push(`
+            <div class="list-item" style="margin-bottom:6px;">
+              <div>
+                <div style="font-weight:800;font-size:13px;">📦 Non assigné</div>
+                <div class="text-muted">${unassignedCols.length} livraison(s) validée(s)</div>
+              </div>
+              <div style="font-weight:800;color:var(--navy);font-size:14px;">${formatFCFA(unSum)}</div>
+            </div>
+          `);
+        }
+
+        bilanList.innerHTML = rows.join('');
+      }
+
       const delList = document.getElementById('deliveriesList');
       if (data.deliveries.length === 0) {
         delList.innerHTML = '<p class="text-muted">Aucun colis en attente.</p>';
       } else {
         delList.innerHTML = data.deliveries.map(c => {
           const drv = data.drivers.find(d => d.id === c.driverId);
-          const isDone = c.status === 'Livré';
+          const isDone = c.status === 'LIVRÉ' || c.status === 'Livré';
+          const isCancelled = c.status === 'ANNULÉ';
+          const parcelPrice = Number(c.parcelPrice) || 0;
+          const fee = Number(c.fee) || 0;
+          const totalToCollect = parcelPrice + fee;
+          const badgeClass = isDone ? 'badge-green' : (isCancelled ? 'badge-red' : 'badge-orange');
+          const statusLabel = isDone ? 'LIVRÉ' : (isCancelled ? 'ANNULÉ' : c.status);
+
+          const fullLocation = [
+            c.city ? escapeHtml(c.city) : '',
+            c.quarter ? escapeHtml(c.quarter) : '',
+            c.landmark ? `Repère : ${escapeHtml(c.landmark)}` : ''
+          ].filter(Boolean).join(' • ');
+
           const waClientMsg = encodeURIComponent(
-            `Bonjour ${c.clientName}, votre colis (${c.desc}) est en route vers ${c.quarter} via ${user.shopName}. Votre code de réception à 4 chiffres est : ${c.code4}.`
+            `Bonjour ${c.clientName}, votre colis (${c.desc}) est en route vers ${[c.city, c.quarter, c.landmark].filter(Boolean).join(', ')} via ${user.shopName}. Montant à prévoir : ${formatFCFA(totalToCollect)}. Votre code de réception à 4 chiffres est : ${c.code4}.`
           );
-          const cleanCliTel = cleanPhoneForTel(c.clientPhone).replace('+', '');
+          const telHref = cleanPhoneForTel(c.clientPhone);
+          const cleanCliWa = telHref.replace('+', '');
+
           return `
             <div class="list-item" style="flex-direction:column;align-items:stretch;">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                <div>
-                  <div style="font-weight:800;font-size:14px;">${escapeHtml(c.clientName)} • ${escapeHtml(c.quarter)}</div>
-                  <div class="text-muted">${escapeHtml(c.desc)} • Frais : <strong>${formatFCFA(c.fee)}</strong></div>
-                  <div class="text-muted">Livreur : ${drv ? escapeHtml(drv.name) : 'Non assigné'}</div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:800;font-size:14px;">${escapeHtml(c.clientName)} • ${escapeHtml(c.clientPhone)}</div>
+                  <div style="font-size:12px;color:var(--navy);font-weight:700;margin-top:2px;">📍 ${fullLocation}</div>
+                  <div class="text-muted" style="margin-top:2px;">${escapeHtml(c.desc)} • Livreur : ${drv ? escapeHtml(drv.name) : 'Non assigné'}</div>
+                  <div style="margin-top:4px;font-size:13px;">
+                    💰 Total à encaisser : <strong style="color:var(--navy);">${formatFCFA(totalToCollect)}</strong>
+                    <span class="text-muted">(Colis : ${formatFCFA(parcelPrice)} + Livraison : ${formatFCFA(fee)})</span>
+                  </div>
                 </div>
-                <span class="badge ${isDone ? 'badge-green' : 'badge-orange'}">${escapeHtml(c.status)}</span>
+                <span class="badge ${badgeClass}">${escapeHtml(statusLabel)}</span>
               </div>
+
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
                 <div>
                   <span class="text-muted">Code :</span> <span class="code-pill">${escapeHtml(c.code4)}</span>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  ${!isDone ? `<a href="https://wa.me/${cleanCliTel}?text=${waClientMsg}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 Code WA</a>` : ''}
-                  ${!isDone ? `<button type="button" class="btn btn-primary btn-sm" onclick="openVerifyCodeModal('${c.id}')">🔐 Valider</button>` : ''}
-                  <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDelivery('${c.id}')">✕</button>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  ${telHref ? `<a href="tel:${escapeHtml(telHref)}" class="btn btn-call btn-sm">📞 Appeler</a>` : ''}
+                  ${!isDone && !isCancelled ? `<a href="https://wa.me/${cleanCliWa}?text=${waClientMsg}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 Code WA</a>` : ''}
+                  ${!isDone && !isCancelled ? `<button type="button" class="btn btn-primary btn-sm" onclick="openVerifyCodeModal('${c.id}')">🔐 Valider</button>` : ''}
+                  ${!isDone && !isCancelled ? `<button type="button" class="btn btn-danger btn-sm" onclick="openCancelDeliveryModal('${c.id}')">Annuler</button>` : ''}
                 </div>
               </div>
             </div>
@@ -1877,24 +2079,176 @@
       if (data.drivers.length === 0) {
         drvList.innerHTML = '<p class="text-muted">Aucun livreur enregistré.</p>';
       } else {
-        drvList.innerHTML = data.drivers.map(d => `
-          <div class="list-item">
-            <div>
-              <div style="font-weight:800;font-size:14px;">🛵 ${escapeHtml(d.name)}</div>
-              <div class="text-muted">${escapeHtml(d.zone)} • ${escapeHtml(d.phone)}</div>
+        drvList.innerHTML = data.drivers.map(d => {
+          const drvCols = deliveredParcels.filter(c => c.driverId === d.id);
+          const drvSum = drvCols.reduce((acc, c) => acc + getDeliveryTotal(c), 0);
+          return `
+            <div class="list-item">
+              <div>
+                <div style="font-weight:800;font-size:14px;">🛵 ${escapeHtml(d.name)}</div>
+                <div class="text-muted">${escapeHtml(d.zone)} • ${escapeHtml(d.phone)}</div>
+                <div style="font-size:12px;color:var(--navy);font-weight:700;margin-top:2px;">
+                  Encaissé (LIVRÉ) : ${formatFCFA(drvSum)} (${drvCols.length})
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <a href="tel:${escapeHtml(cleanPhoneForTel(d.phone))}" class="btn btn-call btn-sm">📞 Appeler</a>
+                <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDriver('${d.id}')">✕</button>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <a href="tel:${escapeHtml(cleanPhoneForTel(d.phone))}" class="btn btn-wa btn-sm">📞 Appeler</a>
-              <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDriver('${d.id}')">✕</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
+    function addDebt(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
 
-    // ==============================
-    // MODAL: CAISSE / ABONNEMENT
-    // ==============================
+      const clientName = document.getElementById('debtClient').value.trim();
+      const clientPhone = document.getElementById('debtPhone').value.trim();
+      const reason = document.getElementById('debtReason').value.trim();
+      const amount = Number(document.getElementById('debtAmount').value) || 0;
+      const date = document.getElementById('debtDate').value || todayInputDate();
+
+      data.debts.unshift({
+        id: uid('dbt'),
+        clientName,
+        clientPhone,
+        reason,
+        amount,
+        date,
+        status: 'En cours',
+        createdAt: Date.now()
+      });
+
+      saveShopData(user.id, data);
+      e.target.reset();
+      document.getElementById('debtDate').value = todayInputDate();
+      showToast('📒 Crédit enregistré : ' + formatFCFA(amount));
+      renderDebtsTab();
+    }
+
+    function openSettleDebtModal(debtId) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const debt = data.debts.find(d => d.id === debtId);
+      if (!debt) return;
+
+      document.getElementById('settleDebtId').value = debtId;
+      document.getElementById('settleDebtDesc').textContent =
+        `Confirmez-vous l'encaissement de ${formatFCFA(debt.amount)} auprès de ${debt.clientName} (${debt.reason}) ? Cette somme sera ajoutée aux Ventes d'aujourd'hui.`;
+      openModal('settleDebtModal');
+    }
+
+    function confirmSettleDebt() {
+      const debtId = document.getElementById('settleDebtId').value;
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      const debt = data.debts.find(d => d.id === debtId);
+      if (!debt || debt.status === 'Payée') return;
+
+      const amount = Number(debt.amount) || 0;
+      debt.status = 'Payée';
+      debt.paidAt = Date.now();
+
+      if (amount > 0) {
+        data.sales.unshift({
+          id: uid('sale'),
+          category: 'Autres',
+          label: `Règlement dette : ${debt.reason} (${debt.clientName})`,
+          unitPrice: amount,
+          qty: 1,
+          total: amount,
+          channel: 'Boutique',
+          payment: 'Espèces',
+          debtId: debt.id,
+          createdAt: Date.now()
+        });
+      }
+
+      saveShopData(user.id, data);
+      closeModal('settleDebtModal');
+      showToast(`✅ Dette soldée ! ${formatFCFA(amount)} ajouté aux ventes d'aujourd'hui.`);
+      renderDebtsTab();
+      renderSalesTab();
+    }
+
+    function deleteDebt(id) {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+      data.debts = data.debts.filter(d => d.id !== id);
+      saveShopData(user.id, data);
+      renderDebtsTab();
+    }
+
+    function renderDebtsTab() {
+      const user = getCurrentUser();
+      const data = getShopData(user.id);
+
+      const dateInput = document.getElementById('debtDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = todayInputDate();
+      }
+
+      const pendingDebts = data.debts.filter(d => d.status !== 'Payée');
+      const totalPending = pendingDebts.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+
+      document.getElementById('debtTotalPending').textContent = formatFCFA(totalPending);
+      document.getElementById('debtPendingCount').textContent = pendingDebts.length;
+
+      const navDebtBadge = document.getElementById('navDebtBadge');
+      if (pendingDebts.length > 0) {
+        navDebtBadge.classList.remove('hidden');
+        navDebtBadge.textContent = pendingDebts.length;
+      } else {
+        navDebtBadge.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('debtsList');
+      if (data.debts.length === 0) {
+        listEl.innerHTML = '<p class="text-muted">Aucune dette client enregistrée.</p>';
+        return;
+      }
+
+      const sortedDebts = [...data.debts].sort((a, b) => {
+        if ((a.status === 'Payée') !== (b.status === 'Payée')) {
+          return a.status === 'Payée' ? 1 : -1;
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      listEl.innerHTML = sortedDebts.map(d => {
+        const isPaid = d.status === 'Payée';
+        const telHref = cleanPhoneForTel(d.clientPhone);
+        const formattedDate = d.date ? new Date(d.date + 'T00:00:00').toLocaleDateString('fr-FR') : formatDate(d.createdAt);
+
+        return `
+          <div class="list-item ${!isPaid ? 'low-stock' : ''}" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:14px;">${escapeHtml(d.clientName)} • ${escapeHtml(d.clientPhone)}</div>
+                <div style="font-size:13px;margin-top:2px;">Motif : <strong>${escapeHtml(d.reason)}</strong></div>
+                <div class="text-muted" style="margin-top:2px;">Date : ${escapeHtml(formattedDate)}${isPaid && d.paidAt ? ` • Soldée le ${formatDate(d.paidAt)}` : ''}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:900;font-size:15px;color:${isPaid ? 'var(--success)' : 'var(--danger)'};">${formatFCFA(d.amount)}</div>
+                <span class="badge ${isPaid ? 'badge-green' : 'badge-red'}" style="margin-top:3px;">${isPaid ? 'PAYÉE' : 'EN COURS'}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;align-items:center;flex:1;">
+                ${telHref ? `<a href="tel:${escapeHtml(telHref)}" class="btn btn-call btn-sm">📞 Appeler</a>` : ''}
+                ${!isPaid ? `<button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="openSettleDebtModal('${d.id}')">💵 Encaisser / Solder</button>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm" style="background:none;color:var(--danger);padding:4px;" onclick="deleteDebt('${d.id}')" title="Supprimer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function openCaisseModal() {
       const user = getCurrentUser();
       if (!user) return;
@@ -1964,10 +2318,6 @@
 
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
-
-    // ==============================
-    // HIDDEN ADMIN SPACE (5 LOGO TAPS)
-    // ==============================
     function handleLogoTap() {
       logoTapCount++;
       clearTimeout(logoTapTimer);
@@ -2065,9 +2415,6 @@
       }).join('');
     }
 
-    // ==============================
-    // MODAL UTILS & INIT
-    // ==============================
     function openModal(id) {
       document.getElementById(id).classList.add('open');
     }
@@ -2076,14 +2423,12 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Close modal on backdrop click
     document.querySelectorAll('.modal-backdrop').forEach(el => {
       el.addEventListener('click', e => {
         if (e.target === el) el.classList.remove('open');
       });
     });
 
-    // Boot
     renderApp();
   </script>
 </body>
